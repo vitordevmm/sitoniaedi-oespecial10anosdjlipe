@@ -72,6 +72,11 @@ Os ativos oficiais estão alocados em `public/assets/logos/`. As duas marcas da 
 4. `logo-ghve-branca.svg` / `logo-ghve.svg` (Produtora GHVE Eventos - versão oficial branca para fundos escuros com viewBox equalizado).
 5. `logo-rl-producoes.svg` (Produtora RL Produções - versão oficial branca com monograma geométrico e equalizador).
 
+### Voucher digital e QR Code
+- O cartão PNG de download usa cantos arredondados, símbolo branco simplificado da Sintonia no canto superior, marca do Especial 10 Anos DJ Lipe centralizada e o `lotName` real do ingresso em destaque.
+- Os QR Codes do perfil e dos downloads (cartão completo e PNG isolado) usam correção de erros `H`, margem branca e um selo central circular pequeno (19% da largura) em azul escuro com a marca branca do Especial e sombra. O fundo e a área restante do QR permanecem brancos para leitura óptica.
+- O QR enviado por e-mail permanece sem selo central para máxima compatibilidade com clientes de e-mail e catracas. O QR de pagamento PIX nunca recebe marca sobreposta.
+
 ---
 
 ## 4. Regra Rígida de Efeito Cascata (End-to-End Consistency)

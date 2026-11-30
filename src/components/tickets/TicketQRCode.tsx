@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import QRCode from "qrcode";
+import { createBrandedQr } from "@/lib/tickets/brandedQr";
 import { Loader2 } from "lucide-react";
 
 interface TicketQRCodeProps {
@@ -19,15 +19,7 @@ export function TicketQRCode({ payload, size = 180, className = "" }: TicketQRCo
     async function generate() {
       try {
         setLoading(true);
-        const url = await QRCode.toDataURL(payload, {
-          width: size,
-          margin: 1,
-          color: {
-            dark: "#07090d",
-            light: "#ffffff",
-          },
-          errorCorrectionLevel: "M",
-        });
+        const url = await createBrandedQr(payload, Math.max(size * 3, 600));
         if (isMounted) {
           setDataUrl(url);
           setLoading(false);
