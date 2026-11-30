@@ -1,4 +1,5 @@
-import QRCode from "qrcode";
+import { brandedTicketQrBuffer } from "@/lib/email/brandAssets";
+import { emailBrandHeader, emailProducerLogos } from "@/lib/email/brandMarkup";
 
 interface TicketEmailData {
   userName: string;
@@ -12,6 +13,7 @@ interface TicketEmailData {
   qrPayload: string;
   appUrl?: string;
   useCidQr?: boolean;
+  useCidBrand?: boolean;
 }
 
 export async function generateTicketEmailHtml(data: TicketEmailData): Promise<string> {
@@ -26,19 +28,13 @@ export async function generateTicketEmailHtml(data: TicketEmailData): Promise<st
     qrPayload,
     appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://sintoniaedicaoespecial.online",
     useCidQr = false,
+    useCidBrand = false,
   } = data;
 
   // Usa CID inline (cid:ticket-qrcode) quando enviado com anexo no Resend para compatibilidade total com Gmail/Outlook
   const qrCodeSrc = useCidQr
     ? "cid:ticket-qrcode"
-    : await QRCode.toDataURL(qrPayload, {
-        width: 280,
-        margin: 2,
-        color: {
-          dark: "#07090d",
-          light: "#ffffff",
-        },
-      });
+    : `data:image/png;base64,${(await brandedTicketQrBuffer(qrPayload, 280)).toString("base64")}`;
 
   const formattedCpf = userCpf
     ? userCpf.replace(/\D/g, "").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4")
@@ -104,21 +100,7 @@ export async function generateTicketEmailHtml(data: TicketEmailData): Promise<st
           <tr>
             <td align="center" style="padding: 40px 30px 20px 30px; text-align: center;">
               
-              <!-- Tag Selo Sintonia -->
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 16px;">
-                <tr>
-                  <td style="background-color: #0b1930; border: 1px solid rgba(201, 162, 39, 0.4); border-radius: 20px; padding: 5px 16px;">
-                    <span style="font-size: 11px; font-weight: 800; letter-spacing: 2px; color: #f5e6b8; text-transform: uppercase;">
-                      Sintonia Apresenta
-                    </span>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Event Title -->
-              <h1 style="margin: 0 0 8px 0; font-size: 24px; font-weight: 900; letter-spacing: 1px; color: #f6f8fc; text-transform: uppercase; line-height: 1.2;">
-                Especial 10 Anos DJ Lipe
-              </h1>
+              ${emailBrandHeader(appUrl, useCidBrand)}
               
               <!-- Subtitle -->
               <p style="margin: 0; font-size: 13px; color: #c9a227; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;">
@@ -277,12 +259,8 @@ export async function generateTicketEmailHtml(data: TicketEmailData): Promise<st
           <!-- Footer Section -->
           <tr>
             <td align="center" style="padding: 25px 30px 35px 30px; border-top: 1px solid #0b1930; background-color: #07090d; text-align: center;">
-              <p style="margin: 0 0 10px 0; font-size: 12px; font-weight: 700; color: #f6f8fc; text-transform: uppercase;">
-                Sintonia Edição Especial 10 Anos DJ Lipe
-              </p>
-              <p style="margin: 0 0 12px 0; font-size: 11px; color: #a8b2c3;">
-                Realização & Produção Oficial: <strong>GHVE Eventos</strong> & <strong>RL Produções</strong>
-              </p>
+              ${emailProducerLogos(appUrl, useCidBrand)}
+              <p style="margin: 0 0 12px 0; font-size: 11px; color: #a8b2c3;">Realização & Produção Oficial: GHVE Eventos & RL Produções</p>
               <p style="margin: 0; font-size: 11px; color: #a8b2c3;">
                 Dúvidas ou atendimento oficial? Chame nosso suporte no WhatsApp: 
                 <a href="https://wa.me/553491535921" target="_blank" style="color: #c9a227; text-decoration: underline; font-weight: 700;">+55 (34) 9153-5921</a>

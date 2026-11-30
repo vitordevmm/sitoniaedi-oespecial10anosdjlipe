@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import QRCode from "qrcode";
+import { brandedTicketQrBuffer, emailBrandAttachments } from "./brandAssets";
 import { generateTicketEmailHtml } from "./templates/TicketEmailTemplate";
 import { generatePendingPixEmailHtml } from "./templates/PendingPixEmailTemplate";
 
@@ -139,15 +139,11 @@ export async function sendTicketIssuedEmail(params: SendTicketParams) {
       return { success: false, error: "RESEND_API_KEY_MISSING" };
     }
 
-    const html = await generateTicketEmailHtml({ ...params, useCidQr: true });
-    const qrBuffer = await QRCode.toBuffer(params.qrPayload, {
-      width: 280,
-      margin: 2,
-      color: {
-        dark: "#07090d",
-        light: "#ffffff",
-      },
-    });
+    const html = await generateTicketEmailHtml({ ...params, useCidQr: true, useCidBrand: true });
+    const [qrBuffer, brandAttachments] = await Promise.all([
+      brandedTicketQrBuffer(params.qrPayload, 600),
+      emailBrandAttachments(),
+    ]);
     const numDisplay = params.ticketNumberFormatted || `#${params.ticketId}`;
 
     const { data, error } = await client.emails.send({
@@ -158,6 +154,7 @@ export async function sendTicketIssuedEmail(params: SendTicketParams) {
       html,
       text: generateTicketEmailText(params),
       attachments: [
+        ...brandAttachments,
         {
           filename: `qrcode-${params.ticketId}.png`,
           content: qrBuffer,
@@ -191,7 +188,8 @@ export async function sendPendingPaymentEmail(params: SendPendingPixParams) {
       return { success: false, error: "RESEND_API_KEY_MISSING" };
     }
 
-    const html = generatePendingPixEmailHtml(params);
+    const html = generatePendingPixEmailHtml({ ...params, useCidBrand: true });
+    const brandAttachments = await emailBrandAttachments();
 
     const { data, error } = await client.emails.send({
       from: DEFAULT_FROM,
@@ -200,6 +198,7 @@ export async function sendPendingPaymentEmail(params: SendPendingPixParams) {
       subject: "Reserva do seu ingresso • Sintonia Especial 10 Anos DJ Lipe",
       html,
       text: generatePendingPixEmailText(params),
+      attachments: brandAttachments,
     });
 
     if (error) {

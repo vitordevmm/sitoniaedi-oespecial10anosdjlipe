@@ -75,7 +75,8 @@ Os ativos oficiais estão alocados em `public/assets/logos/`. As duas marcas da 
 ### Voucher digital e QR Code
 - O cartão PNG de download usa cantos arredondados, símbolo branco simplificado da Sintonia no canto superior, marca do Especial 10 Anos DJ Lipe centralizada e o `lotName` real do ingresso em destaque.
 - Os QR Codes do perfil e dos downloads (cartão completo e PNG isolado) usam correção de erros `H`, margem branca e um selo central circular pequeno (19% da largura) em azul escuro com a marca branca do Especial e sombra. O fundo e a área restante do QR permanecem brancos para leitura óptica.
-- O QR enviado por e-mail permanece sem selo central para máxima compatibilidade com clientes de e-mail e catracas. O QR de pagamento PIX nunca recebe marca sobreposta.
+- Todos os QR Codes de ingresso, inclusive o QR PNG incorporado por CID no e-mail, recebem selo circular central pequeno com a marca do Especial e correção de erros `H`. O QR de pagamento PIX nunca recebe marca sobreposta.
+- Os e-mails de ingresso aprovado e reserva PIX exibem a marca escrita branca da Sintonia, o texto "APRESENTA", a logo do Especial em destaque e as logos de GHVE Eventos e RL Produções no rodapé. No envio pelo Resend, as quatro marcas são convertidas para PNG e incorporadas por CID; os SVGs oficiais permanecem como fonte dos ativos e são incluídos no rastreamento das rotas de API.
 
 ---
 
@@ -178,7 +179,7 @@ Como o evento receberá **milhares de pessoas** com alta demanda simultânea, ha
 
 ## 6. Stack Tecnológica e Habilidades (Skills) Vinculadas
 
-- **Frontend & Backend:** Next.js `16.4.6` (App Router), React, TypeScript. `next` e `eslint-config-next` são mantidos na mesma versão exata para receber as correções de segurança da linha 16.4. `serverExternalPackages: ["firebase-admin", "@google-cloud/firestore"]` configurado no `next.config.ts` para suporte nativo ao Firebase Admin SDK no Turbopack.
+- **Frontend & Backend:** Next.js `16.4.6` (App Router), React, TypeScript. `next` e `eslint-config-next` são mantidos na mesma versão exata para receber as correções de segurança da linha 16.4. `serverExternalPackages: ["firebase-admin", "@google-cloud/firestore"]` configurado no `next.config.ts` para suporte nativo ao Firebase Admin SDK no Turbopack. `sharp` é dependência direta usada apenas no backend para gerar os PNGs de logos e QR Code do e-mail; `outputFileTracingIncludes` inclui os arquivos de marca nas rotas `/api/**` da Vercel.
 - **Estilização & Componentes:** Tailwind CSS, Radix UI / Shadcn UI, Lucide Icons, animações fluidas e micro-interações. Componentes dedicados com identidade Dark & Gold: `@/components/ui/DatePicker.tsx`, `@/components/ui/Checkbox.tsx`.
 - **Banco de Dados & Autenticação:** Firebase Cloud Firestore + Firebase Authentication (preparado para migração em lote da base existente).
 - **Gateway de Pagamento:** Mercado Pago (SDK Oficial Node/JS, Checkout Transparente e Webhooks).

@@ -1,3 +1,5 @@
+import { emailBrandHeader, emailProducerLogos } from "@/lib/email/brandMarkup";
+
 interface PendingPixEmailData {
   userName: string;
   userEmail: string;
@@ -7,6 +9,7 @@ interface PendingPixEmailData {
   pixCopiaECola?: string;
   paymentUrl?: string;
   expiresInMinutes?: number;
+  useCidBrand?: boolean;
 }
 
 export function generatePendingPixEmailHtml(data: PendingPixEmailData): string {
@@ -18,6 +21,7 @@ export function generatePendingPixEmailHtml(data: PendingPixEmailData): string {
     pixCopiaECola = "",
     paymentUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://sintoniaedicaoespecial.online"}/#ingressos`,
     expiresInMinutes = 15,
+    useCidBrand = false,
   } = data;
 
   const formattedPrice = new Intl.NumberFormat("pt-BR", {
@@ -78,6 +82,8 @@ export function generatePendingPixEmailHtml(data: PendingPixEmailData): string {
           <tr>
             <td align="center" style="padding: 40px 30px 15px 30px; text-align: center;">
               
+              ${emailBrandHeader(process.env.NEXT_PUBLIC_APP_URL || "https://sintoniaedicaoespecial.online", useCidBrand)}
+
               <!-- Selo Urgência / Reserva -->
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 16px;">
                 <tr>
@@ -223,9 +229,7 @@ export function generatePendingPixEmailHtml(data: PendingPixEmailData): string {
           <!-- Footer -->
           <tr>
             <td align="center" style="padding: 25px 30px 35px 30px; border-top: 1px solid #0b1930; background-color: #07090d; text-align: center;">
-              <p style="margin: 0 0 8px 0; font-size: 12px; font-weight: 700; color: #f6f8fc; text-transform: uppercase;">
-                Sintonia Edição Especial 10 Anos DJ Lipe
-              </p>
+              ${emailProducerLogos(process.env.NEXT_PUBLIC_APP_URL || "https://sintoniaedicaoespecial.online", useCidBrand)}
               <p style="margin: 0 0 10px 0; font-size: 11px; color: #a8b2c3;">
                 Precisa de ajuda com seu pagamento? Atendimento direto no WhatsApp: 
                 <a href="https://wa.me/553491535921?text=Ol%C3%A1%2C%20iniciei%20minha%20compra%20e%20preciso%20de%20ajuda%20com%20meu%20ingresso%20da%20Sintonia" target="_blank" style="color: #c9a227; text-decoration: underline; font-weight: 700;">+55 (34) 9153-5921</a>
