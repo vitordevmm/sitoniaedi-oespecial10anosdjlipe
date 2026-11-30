@@ -49,7 +49,7 @@ export function AdminSettingsTab({ initialConfig, loading, onSaveConfig }: Admin
     setSaving(false);
     if (ok) {
       setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3500);
+      setTimeout(() => setSaveSuccess(false), 3000);
     }
   };
 

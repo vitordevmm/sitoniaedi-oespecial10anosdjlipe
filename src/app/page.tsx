@@ -62,7 +62,7 @@ export default function Home() {
     if (typeof window !== "undefined" && window.location.search.includes("toast=espertinho")) {
       setEspertinhoToast(true);
       window.history.replaceState({}, "", "/");
-      const timer = setTimeout(() => setEspertinhoToast(false), 5500);
+      const timer = setTimeout(() => setEspertinhoToast(false), 3000);
       return () => clearTimeout(timer);
     }
   }, []);
@@ -77,7 +77,7 @@ export default function Home() {
         sessionStorage.setItem("sintonia_cupom", cleanCode);
         setUrlCoupon(cleanCode);
         setCouponToast(cleanCode);
-        const timer = setTimeout(() => setCouponToast(null), 7000);
+        const timer = setTimeout(() => setCouponToast(null), 3000);
         return () => clearTimeout(timer);
       } else {
         const stored = sessionStorage.getItem("sintonia_cupom");

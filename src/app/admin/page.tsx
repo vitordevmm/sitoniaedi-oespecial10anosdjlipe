@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { AdminHeader } from "@/components/admin/AdminHeader";
@@ -69,11 +69,46 @@ export default function AdminPage() {
 
   // Toast flutuante interno de notificações do painel
   const [adminToast, setAdminToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  const [pendingActions, setPendingActions] = useState<Array<{ id: number; label: string }>>([]);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nextActionId = useRef(0);
+  const pendingTimers = useRef(new Map<number, { timer: ReturnType<typeof setTimeout>; resolve: (proceed: boolean) => void }>());
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
     setAdminToast({ message, type });
-    setTimeout(() => setAdminToast(null), 4000);
+    toastTimer.current = setTimeout(() => setAdminToast(null), 3000);
   };
+
+  const queueAction = (label: string): Promise<boolean> => new Promise((resolve) => {
+    const id = ++nextActionId.current;
+    const timer = setTimeout(() => {
+      pendingTimers.current.delete(id);
+      setPendingActions((current) => current.filter((action) => action.id !== id));
+      resolve(true);
+    }, 5000);
+    pendingTimers.current.set(id, { timer, resolve });
+    setPendingActions((current) => [...current, { id, label }]);
+  });
+
+  const cancelAction = (id: number) => {
+    const pending = pendingTimers.current.get(id);
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    pendingTimers.current.delete(id);
+    setPendingActions((current) => current.filter((action) => action.id !== id));
+    pending.resolve(false);
+    showToast("Ação cancelada. Nenhuma alteração foi aplicada.");
+  };
+
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    for (const pending of pendingTimers.current.values()) {
+      clearTimeout(pending.timer);
+      pending.resolve(false);
+    }
+    pendingTimers.current.clear();
+  }, []);
 
   // Helper para obter o ID Token autenticado do Firebase
   const getIdToken = useCallback(async (): Promise<string> => {
@@ -279,6 +314,7 @@ export default function AdminPage() {
     action: "revoke" | "validate" | "transfer" | "delete",
     targetUserEmail?: string
   ): Promise<boolean> => {
+    if (action !== "validate" && !(await queueAction(`${action === "revoke" ? "Revogar" : action === "delete" ? "Excluir" : "Transferir"} ingresso`))) return false;
     try {
       const token = await getIdToken();
       const res = await fetch("/api/admin/tickets/action", {
@@ -324,6 +360,7 @@ export default function AdminPage() {
 
   // Emitir Cortesia VIP
   const handleIssueCourtesy = async (userEmail: string, sector: string, note?: string): Promise<boolean> => {
+    if (!(await queueAction("Emitir cortesia VIP"))) return false;
     try {
       const token = await getIdToken();
       const res = await fetch("/api/admin/courtesies", {
@@ -353,6 +390,7 @@ export default function AdminPage() {
 
   // Atualizar Role de Usuário
   const handleUpdateRole = async (userId: string, email: string, newRole: "user" | "admin" | "staff"): Promise<boolean> => {
+    if (!(await queueAction("Alterar cargo de usuário"))) return false;
     try {
       const token = await getIdToken();
       const res = await fetch("/api/admin/users", {
@@ -381,6 +419,7 @@ export default function AdminPage() {
 
   // Salvar Configurações
   const handleSaveConfig = async (updatedConfig: EventConfig): Promise<boolean> => {
+    if (!(await queueAction("Salvar configurações"))) return false;
     try {
       const token = await getIdToken();
       const res = await fetch("/api/admin/config", {
@@ -437,17 +476,19 @@ export default function AdminPage() {
       />
 
       {/* TOAST DE NOTIFICAÇÃO FLUTUANTE */}
-      {adminToast && (
-        <div
-          className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl border shadow-[0_10px_30px_rgba(0,0,0,0.8)] text-xs font-bold flex items-center gap-2 animate-in slide-in-from-bottom-5 duration-200 ${
-            adminToast.type === "success"
-              ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-300"
-              : "bg-red-500/15 border-red-500/50 text-red-300"
-          }`}
-        >
-          <span>{adminToast.message}</span>
-        </div>
-      )}
+      <div className="fixed bottom-6 right-4 sm:right-6 z-[60] flex flex-col gap-2 max-w-[calc(100vw-2rem)]" role="status" aria-live="polite">
+        {adminToast && (
+          <div className={`px-4 py-3 rounded-xl border shadow-[0_10px_30px_rgba(0,0,0,0.8)] text-xs font-bold animate-in slide-in-from-bottom-5 duration-200 ${adminToast.type === "success" ? "bg-[#0b1930] border-emerald-500/50 text-emerald-300" : "bg-[#0b1930] border-red-500/50 text-red-300"}`}>
+            {adminToast.message}
+          </div>
+        )}
+        {pendingActions.map((action) => (
+          <div key={action.id} className="rounded-xl border border-[#c9a227]/70 bg-[#101116] px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.8)] flex items-center gap-3 text-xs text-[#f6f8fc]">
+            <span><strong>{action.label}</strong> em 5 segundos</span>
+            <button type="button" onClick={() => cancelAction(action.id)} className="shrink-0 rounded-lg bg-[#c9a227] px-3 py-2 font-bold text-[#07090d] hover:bg-[#f5e6b8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5e6b8]">Cancelar ação</button>
+          </div>
+        ))}
+      </div>
 
       {/* CONTAINER PRINCIPAL */}
       <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 space-y-6">
@@ -580,6 +621,7 @@ export default function AdminPage() {
           <AdminCouponsTab
             getIdToken={getIdToken}
             showToast={showToast}
+            queueAction={queueAction}
           />
         )}
 

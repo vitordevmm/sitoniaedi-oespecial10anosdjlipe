@@ -46,12 +46,13 @@ import { normalizeCouponCode } from "@/lib/validations/coupon";
 interface AdminCouponsTabProps {
   getIdToken: () => Promise<string>;
   showToast: (message: string, type?: "success" | "error") => void;
+  queueAction: (label: string) => Promise<boolean>;
 }
 
 type SubTab = "cupons" | "ranking";
 type RankingMetric = "soldCount" | "totalRevenue" | "conversionRate";
 
-export function AdminCouponsTab({ getIdToken, showToast }: AdminCouponsTabProps) {
+export function AdminCouponsTab({ getIdToken, showToast, queueAction }: AdminCouponsTabProps) {
   const { confirm } = useConfirm();
 
   // Estados principais
@@ -214,6 +215,7 @@ export function AdminCouponsTab({ getIdToken, showToast }: AdminCouponsTabProps)
     setSavingCoupon(true);
 
     try {
+      if (!(await queueAction(isEditing ? "Atualizar cupom" : "Criar cupom"))) return;
       const token = await getIdToken();
       const payload = {
         code: cleanCode,
@@ -262,6 +264,7 @@ export function AdminCouponsTab({ getIdToken, showToast }: AdminCouponsTabProps)
   // ==========================================
   const handleToggleActive = async (coupon: Coupon) => {
     try {
+      if (!(await queueAction(`${coupon.active ? "Desativar" : "Ativar"} cupom`))) return;
       const token = await getIdToken();
       const res = await fetch("/api/admin/coupons", {
         method: "PATCH",
@@ -317,6 +320,7 @@ export function AdminCouponsTab({ getIdToken, showToast }: AdminCouponsTabProps)
     if (!confirmed) return;
 
     try {
+      if (!(await queueAction("Excluir cupom"))) return;
       const token = await getIdToken();
       const res = await fetch(`/api/admin/coupons?code=${encodeURIComponent(coupon.code)}`, {
         method: "DELETE",
