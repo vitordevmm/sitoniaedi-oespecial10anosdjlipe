@@ -542,7 +542,10 @@ export default function AdminPage() {
             CONTEÚDO DA ABA SELECIONADA
             ======================================================== */}
         {activeTab === "geral" && (
-          <AdminGeneralTab metrics={metrics} loading={metricsLoading} />
+          <AdminGeneralTab metrics={metrics} loading={metricsLoading} onNavigate={(tab) => {
+            setActiveTab(tab);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }} />
         )}
 
         {activeTab === "ingressos" && (

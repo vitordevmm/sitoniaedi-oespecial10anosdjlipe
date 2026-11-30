@@ -251,6 +251,7 @@ O festival possui um painel administrativo completo, blindado e estritamente ocu
 2. **Estrutura das 5 Abas Oficiais do Painel Admin:**
    - **Aba Geral (Dashboard & Analytics):**
      - 4 Cards de KPIs em tempo real: Ingressos Vendidos, Receita Total Arrecadada (R$), Usuários Cadastrados e Cortesias VIPs Emitidas.
+     - Os cards de KPI são acionáveis por clique, Enter ou Espaço: Arrecadação e Ingressos Vendidos abrem a aba Ingressos; Base de Usuários abre Usuários; Cortesias VIPs abre Cortesias.
      - Gráfico Diário de Vendas Interativo: Agrupamento dia a dia das vendas com contagem de ingressos e faturamento diário em R$, barras dinâmicas proporcionais, métricas de pico e tooltips.
      - Distribuição de Vendas por Setor (Pista, Lounges e Camarote).
    - **Aba Ingressos (50 por Página):**

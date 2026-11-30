@@ -29,9 +29,10 @@ interface AdminMetrics {
 interface AdminGeneralTabProps {
   metrics: AdminMetrics | null;
   loading: boolean;
+  onNavigate: (tab: "ingressos" | "usuarios" | "cortesias") => void;
 }
 
-export function AdminGeneralTab({ metrics, loading }: AdminGeneralTabProps) {
+export function AdminGeneralTab({ metrics, loading, onNavigate }: AdminGeneralTabProps) {
   const [hoveredDay, setHoveredDay] = useState<{ date: string; count: number; revenue: number } | null>(null);
   const [chartMode, setChartMode] = useState<"bars" | "list">("bars");
 
@@ -67,13 +68,24 @@ export function AdminGeneralTab({ metrics, loading }: AdminGeneralTabProps) {
   // Cálculo para escala do gráfico de vendas diárias
   const maxDayCount = Math.max(...metrics.dailySales.map((d) => d.count), 1);
   const maxDayRevenue = Math.max(...metrics.dailySales.map((d) => d.revenue), 1);
+  const cardNavigation = (tab: "ingressos" | "usuarios" | "cortesias") => ({
+    role: "button" as const,
+    tabIndex: 0,
+    onClick: () => onNavigate(tab),
+    onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onNavigate(tab);
+      }
+    },
+  });
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-500">
       {/* 4 CARDS PRINCIPAIS DE KPI */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Valor Arrecadado */}
-        <GlassCard variant="gold" className="p-4 sm:p-5 group">
+        <GlassCard variant="gold" className="p-4 sm:p-5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5e6b8]" aria-label="Ver ingressos e arrecadação" {...cardNavigation("ingressos")}>
           <div className="absolute top-0 right-0 w-24 h-24 bg-[#c9a227]/10 rounded-full blur-2xl -z-10 group-hover:bg-[#c9a227]/20 transition-all" />
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#a8b2c3]">
@@ -94,7 +106,7 @@ export function AdminGeneralTab({ metrics, loading }: AdminGeneralTabProps) {
         </GlassCard>
 
         {/* Card 2: Ingressos Vendidos */}
-        <GlassCard variant="default" className="p-4 sm:p-5 group">
+        <GlassCard variant="default" className="p-4 sm:p-5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5e6b8]" aria-label="Ver ingressos vendidos" {...cardNavigation("ingressos")}>
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#a8b2c3]">
               Ingressos Vendidos
@@ -114,7 +126,7 @@ export function AdminGeneralTab({ metrics, loading }: AdminGeneralTabProps) {
         </GlassCard>
 
         {/* Card 3: Base de Usuários */}
-        <GlassCard variant="default" className="p-4 sm:p-5 group">
+        <GlassCard variant="default" className="p-4 sm:p-5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5e6b8]" aria-label="Ver usuários cadastrados" {...cardNavigation("usuarios")}>
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#a8b2c3]">
               Base de Usuários
@@ -134,7 +146,7 @@ export function AdminGeneralTab({ metrics, loading }: AdminGeneralTabProps) {
         </GlassCard>
 
         {/* Card 4: Cortesias */}
-        <GlassCard variant="default" className="p-4 sm:p-5 group">
+        <GlassCard variant="default" className="p-4 sm:p-5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5e6b8]" aria-label="Ver cortesias VIP" {...cardNavigation("cortesias")}>
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#a8b2c3]">
               Cortesias VIPs

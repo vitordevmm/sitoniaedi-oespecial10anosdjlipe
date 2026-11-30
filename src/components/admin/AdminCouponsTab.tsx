@@ -1309,7 +1309,7 @@ export function AdminCouponsTab({ getIdToken, showToast }: AdminCouponsTabProps)
             </button>
 
             {/* Cabeçalho do Cupom Selecionado */}
-            <div className="flex items-start justify-between flex-wrap gap-3 pb-5 border-b border-[#0b1930] mb-5">
+            <div className="flex items-start justify-between flex-wrap gap-3 pr-12 sm:pr-14 pb-5 border-b border-[#0b1930] mb-5">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-mono font-extrabold text-base sm:text-lg text-[#f5e6b8] bg-[#0b1930] px-3 py-1 rounded-xl border border-[#c9a227]/40">
@@ -1333,7 +1333,7 @@ export function AdminCouponsTab({ getIdToken, showToast }: AdminCouponsTabProps)
               <button
                 type="button"
                 onClick={() => handleCopyLink(selectedCoupon.code)}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#07090d] bg-gradient-to-r from-[#c9a227] to-[#f5e6b8] hover:opacity-95 flex items-center gap-1.5"
+                className="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-[#07090d] bg-gradient-to-r from-[#c9a227] to-[#f5e6b8] hover:opacity-95 flex items-center gap-1.5"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>Copiar Link</span>
