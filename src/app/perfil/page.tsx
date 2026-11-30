@@ -413,9 +413,6 @@ function ProfileContent() {
               <h1 className="text-xl sm:text-2xl font-black text-[#f6f8fc] tracking-tight truncate">
                 {profile?.nome || "Membro Oficial"}
               </h1>
-              <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#c9a227]/15 text-[#f5e6b8] border border-[#c9a227]/40 tracking-wider">
-                Especial 10 Anos
-              </span>
             </div>
 
             <p className="text-xs sm:text-sm text-[#a8b2c3] truncate">{user.email}</p>
