@@ -23,6 +23,7 @@ export interface CustomDropdownProps {
   className?: string;
   buttonClassName?: string;
   menuClassName?: string;
+  placement?: "bottom-start" | "top-end";
   id?: string;
   ariaLabel?: string;
 }
@@ -38,6 +39,7 @@ export function CustomDropdown({
   className = "",
   buttonClassName = "",
   menuClassName = "",
+  placement = "bottom-start",
   id,
   ariaLabel,
 }: CustomDropdownProps) {
@@ -223,7 +225,8 @@ export function CustomDropdown({
           role="listbox"
           tabIndex={-1}
           className={`
-            absolute left-0 z-50 mt-1.5 w-full min-w-[200px] max-w-[calc(100vw-2rem)]
+            absolute z-50 w-full min-w-[200px] max-w-[calc(100vw-2rem)]
+            ${placement === "top-end" ? "bottom-full right-0 mb-1.5" : "top-full left-0 mt-1.5"}
             rounded-xl bg-[#101116]/98 backdrop-blur-xl border border-[#c9a227]/40
             shadow-[0_12px_40px_rgba(0,0,0,0.85),0_0_25px_rgba(201,162,39,0.15)]
             overflow-hidden py-1 max-h-64 overflow-y-auto

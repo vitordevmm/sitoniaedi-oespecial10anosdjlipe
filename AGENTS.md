@@ -270,6 +270,7 @@ O festival possui um painel administrativo completo, blindado e estritamente ocu
      - Tabela completa de todos os usuários cadastrados na plataforma com busca instantânea.
      - Dados exibidos: Nome Completo, E-mail, CPF formatado, Celular/WhatsApp formatado, Data de Nascimento e Idade calculada.
      - Alteração direta de Cargo (`user`, `staff`, `admin`), com bloqueio estrito contra alteração do Master Admin.
+     - Nos três últimos registros visíveis da página, o menu de cargo abre acima do botão e alinhado à direita, evitando rolagem extra no fim da tabela e dos cards mobile.
    - **Aba Configurações (4 Sub-Abas):**
      - **Lotes & Preços:** Edição de lotes de pista, nomes, valores em R$ e status (Ativo/Esgotado) — a alteração reflete imediatamente na Home e no Checkout.
      - **Ingressos (Capacidade):** Configuração de metas e controle de capacidade do evento.

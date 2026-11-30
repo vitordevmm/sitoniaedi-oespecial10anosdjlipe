@@ -221,7 +221,7 @@ export function AdminUsersTab({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#0b1930]/50">
-                  {users.map((u) => (
+                  {users.map((u, index) => (
                     <tr key={u.id} className="hover:bg-white/[0.02] transition-colors">
                       {/* Nome */}
                       <td className="py-3.5 px-4 font-bold text-[#f6f8fc] whitespace-nowrap">
@@ -285,6 +285,7 @@ export function AdminUsersTab({
                               handleRoleChange(u, val as "user" | "admin" | "staff")
                             }
                             options={userRoleOptions}
+                            placement={index >= users.length - 3 ? "top-end" : "bottom-start"}
                             size="sm"
                             className="min-w-[150px]"
                             buttonClassName={`font-bold transition-all ${
@@ -309,7 +310,7 @@ export function AdminUsersTab({
 
             {/* 2. VISUALIZAÇÃO MOBILE: CARDS RESPONSIVOS (ZERO SCROLL LATERAL) */}
             <div className="block md:hidden divide-y divide-[#0b1930]/80">
-              {users.map((u) => {
+              {users.map((u, index) => {
                 const age = getUserAge(u);
                 return (
                   <div key={u.id} className="p-4 space-y-3 hover:bg-white/[0.01] transition-colors">
@@ -382,6 +383,7 @@ export function AdminUsersTab({
                             handleRoleChange(u, val as "user" | "admin" | "staff")
                           }
                           options={userRoleOptions}
+                          placement={index >= users.length - 3 ? "top-end" : "bottom-start"}
                           size="sm"
                           className="w-full"
                           buttonClassName={`font-bold transition-all w-full ${
