@@ -254,7 +254,7 @@ export default function Home() {
                   Ingressos
                 </p>
                 <p className="text-xs sm:text-sm font-bold text-[#f5e6b8] leading-tight">
-                  1º Lote
+                  {activePistaLot.name}
                 </p>
               </div>
             </div>

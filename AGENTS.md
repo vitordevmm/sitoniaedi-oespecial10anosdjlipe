@@ -65,10 +65,10 @@ O design deve ser ultra-premium, dark, moderno e vibrante, transmitindo a atmosf
 
 ## 3. Gestão de Logos e Ativos de Marca
 
-Os arquivos vetoriais (.svg) oficiais estão alocados em `public/assets/logos/`:
+Os ativos oficiais estão alocados em `public/assets/logos/`. As duas marcas da Sintonia usam PNG branco com fundo transparente; os antigos SVGs dessas marcas eram apenas invólucros com a mesma imagem raster incorporada e foram substituídos pelos PNGs como fonte única:
 1. `logo-especial-10-anos-lipe.svg` (Destaque Principal e base para o Favicon).
-2. `logo-sintonia-360-escrita.svg` (Tipografia oficial da anunciadora).
-3. `logo-sintonia-360-simbolo.svg` (Ícone circular 360 da anunciadora).
+2. `logo-sintonia-360-escrita.png` (Tipografia oficial branca da anunciadora; tela de carregamento móvel).
+3. `logo-sintonia-360-simbolo.png` (Símbolo simplificado branco da anunciadora; navegação e voucher no perfil).
 4. `logo-ghve-branca.svg` / `logo-ghve.svg` (Produtora GHVE Eventos - versão oficial branca para fundos escuros com viewBox equalizado).
 5. `logo-rl-producoes.svg` (Produtora RL Produções - versão oficial branca com monograma geométrico e equalizador).
 
@@ -173,7 +173,7 @@ Como o evento receberá **milhares de pessoas** com alta demanda simultânea, ha
 
 ## 6. Stack Tecnológica e Habilidades (Skills) Vinculadas
 
-- **Frontend & Backend:** Next.js (App Router), React, TypeScript. `serverExternalPackages: ["firebase-admin", "@google-cloud/firestore"]` configurado no `next.config.ts` para suporte nativo ao Firebase Admin SDK no Turbopack.
+- **Frontend & Backend:** Next.js `16.4.6` (App Router), React, TypeScript. `next` e `eslint-config-next` são mantidos na mesma versão exata para receber as correções de segurança da linha 16.4. `serverExternalPackages: ["firebase-admin", "@google-cloud/firestore"]` configurado no `next.config.ts` para suporte nativo ao Firebase Admin SDK no Turbopack.
 - **Estilização & Componentes:** Tailwind CSS, Radix UI / Shadcn UI, Lucide Icons, animações fluidas e micro-interações. Componentes dedicados com identidade Dark & Gold: `@/components/ui/DatePicker.tsx`, `@/components/ui/Checkbox.tsx`.
 - **Banco de Dados & Autenticação:** Firebase Cloud Firestore + Firebase Authentication (preparado para migração em lote da base existente).
 - **Gateway de Pagamento:** Mercado Pago (SDK Oficial Node/JS, Checkout Transparente e Webhooks).

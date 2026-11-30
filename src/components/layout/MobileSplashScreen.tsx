@@ -113,7 +113,7 @@ export function MobileSplashScreen() {
       <header className="w-full flex flex-col items-center pt-2 animate-in fade-in slide-in-from-top-4 duration-700">
         <div className="relative w-36 sm:w-44 h-12 flex items-center justify-center">
           <Image
-            src="/assets/logos/logo-sintonia-360-escrita.svg"
+            src="/assets/logos/logo-sintonia-360-escrita.png"
             alt="Sintonia"
             width={160}
             height={50}

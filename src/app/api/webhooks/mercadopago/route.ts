@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { verifyWebhookSignature } from "@/lib/mercadopago/client";
 import { issueTicketForPayment } from "@/lib/firebase/ticketIssuer";
 
@@ -29,8 +29,8 @@ export async function POST(req: NextRequest) {
     const topic = body?.type || body?.topic || req.nextUrl.searchParams.get("topic");
 
     if (dataId && (topic === "payment" || !topic)) {
-      // Processa o pagamento de forma assíncrona
-      queueMicrotask(async () => {
+      // Processa o pagamento após responder 200 OK usando Next.js after() para não ser interrompido em serverless
+      after(async () => {
         try {
           await processApprovedPayment(dataId);
         } catch (procErr) {

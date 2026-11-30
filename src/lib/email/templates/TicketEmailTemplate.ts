@@ -11,6 +11,7 @@ interface TicketEmailData {
   price: number;
   qrPayload: string;
   appUrl?: string;
+  useCidQr?: boolean;
 }
 
 export async function generateTicketEmailHtml(data: TicketEmailData): Promise<string> {
@@ -24,17 +25,20 @@ export async function generateTicketEmailHtml(data: TicketEmailData): Promise<st
     price,
     qrPayload,
     appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://sintoniaedicaoespecial.online",
+    useCidQr = false,
   } = data;
 
-  // Generate QR Code data URL (PNG)
-  const qrCodeDataUrl = await QRCode.toDataURL(qrPayload, {
-    width: 280,
-    margin: 2,
-    color: {
-      dark: "#07090d",
-      light: "#ffffff",
-    },
-  });
+  // Usa CID inline (cid:ticket-qrcode) quando enviado com anexo no Resend para compatibilidade total com Gmail/Outlook
+  const qrCodeSrc = useCidQr
+    ? "cid:ticket-qrcode"
+    : await QRCode.toDataURL(qrPayload, {
+        width: 280,
+        margin: 2,
+        color: {
+          dark: "#07090d",
+          light: "#ffffff",
+        },
+      });
 
   const formattedCpf = userCpf
     ? userCpf.replace(/\D/g, "").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4")
@@ -181,7 +185,7 @@ export async function generateTicketEmailHtml(data: TicketEmailData): Promise<st
                 <tr>
                   <td align="center" style="padding: 30px 20px 20px 20px; text-align: center;">
                     <div style="display: inline-block; padding: 14px; background-color: #ffffff !important; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(201, 162, 39, 0.35); color-scheme: light; forced-color-adjust: none;">
-                      <img src="${qrCodeDataUrl}" alt="QR Code do Ingresso" width="220" height="220" style="display: block; width: 220px; height: 220px; border: 0; background-color: #ffffff !important; color-scheme: light;" />
+                      <img src="${qrCodeSrc}" alt="QR Code do Ingresso" width="220" height="220" style="display: block; width: 220px; height: 220px; border: 0; background-color: #ffffff !important; color-scheme: light;" />
                     </div>
 
                     <!-- Ticket ID Voucher -->

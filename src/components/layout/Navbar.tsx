@@ -28,8 +28,26 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
   const { user, profile, loading, logout, hasTicket } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [activePistaLot, setActivePistaLot] = useState<{ name: string; price: number } | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    fetch("/api/admin/config")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const lotes = data?.config?.lotes;
+        if (Array.isArray(lotes)) {
+          const pistaLot =
+            lotes.find((l: any) => l.sector === "pista" && l.active) ||
+            lotes.find((l: any) => l.sector === "pista");
+          if (pistaLot) {
+            setActivePistaLot({ name: pistaLot.name, price: Number(pistaLot.price) });
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -76,7 +94,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
           {/* Sintonia 360 Symbol */}
           <div className="relative h-11 w-8 sm:h-14 sm:w-11 flex-shrink-0">
             <Image
-              src="/assets/logos/logo-sintonia-360-simbolo.svg"
+              src="/assets/logos/logo-sintonia-360-simbolo.png"
               alt="Símbolo Sintonia 360"
               fill
               className="object-contain group-hover:brightness-110 transition-all"
@@ -385,7 +403,15 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                   className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-sm font-bold text-[#07090d] bg-gradient-to-r from-[#c9a227] to-[#f5e6b8] shadow-[0_0_20px_rgba(201,162,39,0.35)] active:scale-95 transition-all"
                 >
                   <Ticket className="w-4 h-4" />
-                  <span>Garantir Ingresso • 1º Lote R$ 60</span>
+                  <span>
+                    {activePistaLot
+                      ? `Garantir Ingresso • ${activePistaLot.name} R$ ${
+                          Number.isInteger(activePistaLot.price)
+                            ? activePistaLot.price
+                            : activePistaLot.price.toFixed(2).replace(".", ",")
+                        }`
+                      : "Garantir Ingresso"}
+                  </span>
                 </Link>
               )}
             </div>

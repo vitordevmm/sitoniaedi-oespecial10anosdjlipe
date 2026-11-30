@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { getPaymentClient } from "@/lib/mercadopago/client";
+import { issueTicketForPayment } from "@/lib/firebase/ticketIssuer";
 
 export async function GET(req: NextRequest) {
   try {
@@ -15,31 +16,37 @@ export async function GET(req: NextRequest) {
 
     if (pedidoDoc.exists) {
       const data = pedidoDoc.data();
-      if (data?.status === "approved") {
+      if (data?.status === "approved" && data?.ticketId) {
         return NextResponse.json({
           status: "approved",
-          ticketId: data?.ticketId || null,
+          ticketId: data.ticketId,
         });
       }
     }
 
-    // Fallback: se ainda estiver pendente no banco, checa diretamente no Mercado Pago
-    // caso o webhook tenha atrasado alguns segundos
+    // Fallback: se ainda estiver pendente no banco (ou sem ticketId), checa diretamente no Mercado Pago
+    // e garante a emissão atômica e envio do e-mail caso o webhook tenha atrasado ou falhado
     try {
       const paymentClient = getPaymentClient();
       const mpPayment = await paymentClient.get({ id: paymentId });
 
       if (mpPayment.status === "approved") {
+        const issuedTicket = await issueTicketForPayment({
+          paymentId,
+          paymentData: mpPayment,
+        });
+
         return NextResponse.json({
           status: "approved",
-          ticketId: pedidoDoc.data()?.ticketId || null,
+          ticketId: issuedTicket?.id || pedidoDoc.data()?.ticketId || null,
         });
       }
 
       return NextResponse.json({
         status: mpPayment.status || "pending",
       });
-    } catch {
+    } catch (mpErr) {
+      console.warn("[Checkout Status] Falha ao consultar Mercado Pago no fallback:", mpErr);
       return NextResponse.json({
         status: pedidoDoc.data()?.status || "pending",
       });

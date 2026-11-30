@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import QRCode from "qrcode";
 import { generateTicketEmailHtml } from "./templates/TicketEmailTemplate";
 import { generatePendingPixEmailHtml } from "./templates/PendingPixEmailTemplate";
 
@@ -138,7 +139,15 @@ export async function sendTicketIssuedEmail(params: SendTicketParams) {
       return { success: false, error: "RESEND_API_KEY_MISSING" };
     }
 
-    const html = await generateTicketEmailHtml(params);
+    const html = await generateTicketEmailHtml({ ...params, useCidQr: true });
+    const qrBuffer = await QRCode.toBuffer(params.qrPayload, {
+      width: 280,
+      margin: 2,
+      color: {
+        dark: "#07090d",
+        light: "#ffffff",
+      },
+    });
     const numDisplay = params.ticketNumberFormatted || `#${params.ticketId}`;
 
     const { data, error } = await client.emails.send({
@@ -148,6 +157,14 @@ export async function sendTicketIssuedEmail(params: SendTicketParams) {
       subject: `Ingresso Confirmado (${numDisplay}) • Sintonia Especial 10 Anos DJ Lipe`,
       html,
       text: generateTicketEmailText(params),
+      attachments: [
+        {
+          filename: `qrcode-${params.ticketId}.png`,
+          content: qrBuffer,
+          contentType: "image/png",
+          contentId: "ticket-qrcode",
+        },
+      ],
     });
 
     if (error) {

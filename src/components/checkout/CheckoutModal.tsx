@@ -38,7 +38,7 @@ export function CheckoutModal({
   price = 60.0,
   initialCoupon,
 }: CheckoutModalProps) {
-  const { user, profile } = useAuth();
+  const { user, profile, refreshTickets } = useAuth();
 
   const [selectedMethod, setSelectedMethod] = useState<"pix" | "card">("pix");
   const [loading, setLoading] = useState(false);
@@ -201,6 +201,7 @@ export function CheckoutModal({
           if (data.status === "approved") {
             setIsApproved(true);
             if (pollingRef.current) clearInterval(pollingRef.current);
+            refreshTickets().catch(() => {});
           }
         }
       } catch (err) {

@@ -88,20 +88,31 @@ function ProfileContent() {
 
   const [demoTicketLoading, setDemoTicketLoading] = useState(false);
   const [minAgeRequired, setMinAgeRequired] = useState(17);
+  const [activePistaLot, setActivePistaLot] = useState<{ name: string; price: number } | null>(null);
 
-  // Carrega a idade mínima configurada pelo Painel Admin
+  // Carrega a idade mínima e o lote ativo configurados pelo Painel Admin
   useEffect(() => {
     async function loadConfig() {
       try {
         const res = await fetch("/api/admin/config");
         if (res.ok) {
           const data = await res.json();
-          if (data?.config?.minAgeUnaccompanied) {
-            setMinAgeRequired(data.config.minAgeUnaccompanied);
+          const minAge = data?.config?.idade?.minAgeUnaccompanied ?? data?.config?.minAgeUnaccompanied;
+          if (minAge) {
+            setMinAgeRequired(minAge);
+          }
+          const lotes = data?.config?.lotes;
+          if (Array.isArray(lotes)) {
+            const pistaLot =
+              lotes.find((l: any) => l.sector === "pista" && l.active) ||
+              lotes.find((l: any) => l.sector === "pista");
+            if (pistaLot) {
+              setActivePistaLot({ name: pistaLot.name, price: Number(pistaLot.price) });
+            }
           }
         }
       } catch (err) {
-        console.error("Erro ao carregar configuração de idade mínima:", err);
+        console.error("Erro ao carregar configurações do evento:", err);
       }
     }
     loadConfig();
@@ -658,7 +669,7 @@ function ProfileContent() {
                     <div className="flex items-center gap-3">
                       <div className="relative h-10 w-8 flex-shrink-0">
                         <Image
-                          src="/assets/logos/logo-sintonia-360-simbolo.svg"
+                          src="/assets/logos/logo-sintonia-360-simbolo.png"
                           alt="Sintonia"
                           fill
                           className="object-contain"
@@ -845,7 +856,15 @@ function ProfileContent() {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold text-[#07090d] bg-gradient-to-r from-[#c9a227] to-[#f5e6b8] shadow-[0_0_20px_rgba(201,162,39,0.35)] hover:scale-105 active:scale-95 transition-all"
                 >
                   <TicketIcon className="w-4 h-4" />
-                  <span>Garantir Meu Ingresso Agora (1º Lote R$ 60)</span>
+                  <span>
+                    {activePistaLot
+                      ? `Garantir Meu Ingresso Agora (${activePistaLot.name} R$ ${
+                          Number.isInteger(activePistaLot.price)
+                            ? activePistaLot.price
+                            : activePistaLot.price.toFixed(2).replace(".", ",")
+                        })`
+                      : "Garantir Meu Ingresso Agora"}
+                  </span>
                 </Link>
 
                 {/* Botão de Emissão de Teste: Exclusivo para administradores */}
