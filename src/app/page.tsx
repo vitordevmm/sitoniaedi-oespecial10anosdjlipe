@@ -470,25 +470,25 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] flex items-center">Lounge Rosa</h3>
               <p className="text-xs text-[#a8b2c3] mb-6 min-h-[52px] leading-relaxed">
-                Área segura na ala lateral esquerda com gradil separando carros e grupos, com atendimento exclusivo por garçons.
+                Área privativa para até 10 pessoas maiores de 18 anos, com vista privilegiada e espaço para o carro.
               </p>
 
               <div className="space-y-2.5 mb-6 flex-1 text-xs text-[#a8b2c3]">
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                  <span>Entre com seu carro na festa (12 vagas)</span>
+                  <span>10 ingressos unissex para maiores de 18 anos</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                  <span>Espaço privado para seu grupo e seu carro</span>
+                  <span>2 ingressos para o carro e 1 vaga por reserva</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                  <span>Área segura com gradil separando carros e grupos</span>
+                  <span>Vista privilegiada e 1 pufe ou sofá</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                  <span>Garçons para que não pegue filas</span>
+                  <span>Área segura com gradil e atendimento por garçons</span>
                 </div>
               </div>
 
@@ -524,25 +524,25 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] flex items-center">Lounge Azul</h3>
               <p className="text-xs text-[#a8b2c3] mb-6 min-h-[52px] leading-relaxed">
-                Área segura na ala lateral direita com gradil separando carros e grupos, com atendimento exclusivo por garçons.
+                Área privativa para até 10 pessoas maiores de 18 anos, com vista privilegiada e espaço para o carro.
               </p>
 
               <div className="space-y-2.5 mb-6 flex-1 text-xs text-[#a8b2c3]">
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-sky-400 flex-shrink-0" />
-                  <span>Entre com seu carro na festa (12 vagas)</span>
+                  <span>10 ingressos unissex para maiores de 18 anos</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-sky-400 flex-shrink-0" />
-                  <span>Espaço privado para seu grupo e seu carro</span>
+                  <span>2 ingressos para o carro e 1 vaga por reserva</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-sky-400 flex-shrink-0" />
-                  <span>Área segura com gradil separando carros e grupos</span>
+                  <span>Vista privilegiada e 1 pufe ou sofá</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-sky-400 flex-shrink-0" />
-                  <span>Garçons para que não pegue filas</span>
+                  <span>Área segura com gradil e atendimento por garçons</span>
                 </div>
               </div>
 
@@ -578,17 +578,17 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] flex items-center">Camarote no Palco</h3>
               <p className="text-xs text-[#a8b2c3] mb-6 min-h-[52px] leading-relaxed">
-                Área privativa montada no palco ao lado da mesa do DJ Lipe, com banheiro exclusivo e atendimento por garçons.
+                Área privativa em cima do palco para 10 pessoas maiores de 18 anos, com vista privilegiada.
               </p>
 
               <div className="space-y-2.5 mb-6 flex-1 text-xs text-[#a8b2c3]">
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#c9a227] flex-shrink-0" />
-                  <span>Área privativa em cima do palco</span>
+                  <span>10 ingressos unissex para maiores de 18 anos</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#c9a227] flex-shrink-0" />
-                  <span>Banheiro privativo e exclusivo</span>
+                  <span>Vista privilegiada e pufe ou sofá</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#c9a227] flex-shrink-0" />
