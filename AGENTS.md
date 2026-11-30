@@ -77,6 +77,7 @@ Os ativos oficiais estão alocados em `public/assets/logos/`. As duas marcas da 
 - Os QR Codes do perfil e dos downloads (cartão completo e PNG isolado) usam correção de erros `H`, margem branca e um selo central circular pequeno (19% da largura) em azul escuro com a marca branca do Especial e sombra. O fundo e a área restante do QR permanecem brancos para leitura óptica.
 - Todos os QR Codes de ingresso, inclusive o QR PNG incorporado por CID no e-mail, recebem selo circular central pequeno com a marca do Especial e correção de erros `H`. O QR de pagamento PIX nunca recebe marca sobreposta.
 - Os e-mails de ingresso aprovado e reserva PIX exibem a marca escrita branca da Sintonia, o texto "APRESENTA", a logo do Especial em destaque e as logos de GHVE Eventos e RL Produções no rodapé. No envio pelo Resend, as quatro marcas são convertidas para PNG e incorporadas por CID; os SVGs oficiais permanecem como fonte dos ativos e são incluídos no rastreamento das rotas de API.
+- Para leitura em celular, os logos exibidos nos e-mails têm larguras máximas de 112 px (Sintonia), 185 px (Especial, maior destaque), 82 px (GHVE) e 58 px (RL); os arquivos CID são redimensionados proporcionalmente e o espaçamento do cabeçalho/rodapé é compacto.
 
 ---
 

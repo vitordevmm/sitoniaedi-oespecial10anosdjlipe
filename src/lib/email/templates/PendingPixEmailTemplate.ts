@@ -68,7 +68,7 @@ export function generatePendingPixEmailHtml(data: PendingPixEmailData): string {
 <body style="margin: 0; padding: 0; background-color: #07090d; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f6f8fc; -webkit-font-smoothing: antialiased;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #07090d; min-height: 100vh;">
     <tr>
-      <td align="center" style="padding: 30px 15px 50px 15px;">
+      <td align="center" valign="top" style="padding: 30px 15px 50px 15px;">
         
         <!-- Main Email Container -->
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 600px; background-color: #101116; border: 1px solid #c9a227; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(201, 162, 39, 0.2);">
@@ -80,7 +80,7 @@ export function generatePendingPixEmailHtml(data: PendingPixEmailData): string {
 
           <!-- Header Section -->
           <tr>
-            <td align="center" style="padding: 40px 30px 15px 30px; text-align: center;">
+            <td align="center" style="padding: 26px 20px 14px 20px; text-align: center;">
               
               ${emailBrandHeader(process.env.NEXT_PUBLIC_APP_URL || "https://sintoniaedicaoespecial.online", useCidBrand)}
 
@@ -228,7 +228,7 @@ export function generatePendingPixEmailHtml(data: PendingPixEmailData): string {
 
           <!-- Footer -->
           <tr>
-            <td align="center" style="padding: 25px 30px 35px 30px; border-top: 1px solid #0b1930; background-color: #07090d; text-align: center;">
+            <td align="center" style="padding: 18px 20px 26px 20px; border-top: 1px solid #0b1930; background-color: #07090d; text-align: center;">
               ${emailProducerLogos(process.env.NEXT_PUBLIC_APP_URL || "https://sintoniaedicaoespecial.online", useCidBrand)}
               <p style="margin: 0 0 10px 0; font-size: 11px; color: #a8b2c3;">
                 Precisa de ajuda com seu pagamento? Atendimento direto no WhatsApp: 

@@ -22,7 +22,7 @@ async function pngLogo(key: BrandKey, width: number): Promise<Buffer> {
 
 export async function emailBrandAttachments() {
   const specs: Array<[BrandKey, number]> = [
-    ["sintonia", 230], ["especial", 320], ["ghve", 150], ["rl", 150],
+    ["sintonia", 150], ["especial", 230], ["ghve", 110], ["rl", 80],
   ];
   return Promise.all(specs.map(async ([key, width]) => ({
     filename: `${key}.png`,
