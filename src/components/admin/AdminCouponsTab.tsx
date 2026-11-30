@@ -42,6 +42,7 @@ import {
   CouponRankingEntry,
 } from "@/types/coupon";
 import { normalizeCouponCode } from "@/lib/validations/coupon";
+import { calculateInfluencerCommission, INFLUENCER_COMMISSION_PER_TICKET } from "@/lib/coupons/commission";
 
 interface AdminCouponsTabProps {
   getIdToken: () => Promise<string>;
@@ -97,7 +98,7 @@ export function AdminCouponsTab({ getIdToken, showToast, queueAction }: AdminCou
   const [formInfluencerName, setFormInfluencerName] = useState("");
   const [formInfluencerPhone, setFormInfluencerPhone] = useState("");
   const [formInfluencerInstagram, setFormInfluencerInstagram] = useState("");
-  const [formDiscountType, setFormDiscountType] = useState<CouponDiscountType>("percentage");
+  const [formDiscountType, setFormDiscountType] = useState<CouponDiscountType>("none");
   const [formDiscountValue, setFormDiscountValue] = useState<number>(10);
   const [formIsUnlimited, setFormIsUnlimited] = useState<boolean>(true);
   const [formMaxUses, setFormMaxUses] = useState<number>(50);
@@ -155,8 +156,8 @@ export function AdminCouponsTab({ getIdToken, showToast, queueAction }: AdminCou
     setFormInfluencerName("");
     setFormInfluencerPhone("");
     setFormInfluencerInstagram("");
-    setFormDiscountType("percentage");
-    setFormDiscountValue(10);
+    setFormDiscountType("none");
+    setFormDiscountValue(0);
     setFormIsUnlimited(true);
     setFormMaxUses(50);
     setFormActive(true);
@@ -440,7 +441,7 @@ export function AdminCouponsTab({ getIdToken, showToast, queueAction }: AdminCou
   const discountTypeOptions: DropdownOption[] = [
     { value: "percentage", label: "Porcentagem (%) de Desconto", icon: <Percent className="w-4 h-4 text-[#c9a227]" /> },
     { value: "fixed", label: "Valor Fixo em Reais (R$)", icon: <DollarSign className="w-4 h-4 text-emerald-400" /> },
-    { value: "none", label: "Apenas Rastreamento (0% Desconto)", icon: <Tag className="w-4 h-4 text-[#a8b2c3]" /> },
+    { value: "none", label: "Sem desconto para o comprador", icon: <Tag className="w-4 h-4 text-[#a8b2c3]" /> },
   ];
 
   const statusFilterOptions: DropdownOption[] = [
@@ -507,7 +508,7 @@ export function AdminCouponsTab({ getIdToken, showToast, queueAction }: AdminCou
             )}
           </div>
           <p className="text-[11px] text-[#a8b2c3] mt-1 truncate">
-            Descontos dados: R$ {kpis.totalDiscountGiven.toFixed(2).replace(".", ",")}
+            Comissão dos divulgadores: R$ {calculateInfluencerCommission(kpis.totalSoldWithCoupon).toFixed(2).replace(".", ",")}
           </p>
         </div>
 
@@ -1190,6 +1191,9 @@ export function AdminCouponsTab({ getIdToken, showToast, queueAction }: AdminCou
                 </div>
               </div>
 
+              <p className="text-xs text-[#f5e6b8] mb-3">
+                Comissão do divulgador: R$ {INFLUENCER_COMMISSION_PER_TICKET.toFixed(2).replace(".", ",")} por ingresso vendido. O desconto abaixo é opcional e beneficia o comprador.
+              </p>
               {/* Tipo de Desconto */}
               <div>
                 <label className="block text-xs font-bold text-[#f6f8fc] mb-1">
@@ -1215,7 +1219,7 @@ export function AdminCouponsTab({ getIdToken, showToast, queueAction }: AdminCou
                     onChange={(val) => setFormDiscountValue(val)}
                     min={1}
                     max={formDiscountType === "percentage" ? 100 : 500}
-                    step={formDiscountType === "percentage" ? 1 : 5}
+                    step={formDiscountType === "percentage" ? 1 : 0.01}
                     suffixText={formDiscountType === "percentage" ? "%" : undefined}
                     prefixText={formDiscountType === "fixed" ? "R$" : undefined}
                     className="h-11 rounded-xl"
@@ -1344,6 +1348,9 @@ export function AdminCouponsTab({ getIdToken, showToast, queueAction }: AdminCou
               </button>
             </div>
 
+            <p className="text-xs text-[#f5e6b8] mb-3">
+              Comissão do divulgador: R$ {calculateInfluencerCommission(selectedCoupon.soldCount).toFixed(2).replace(".", ",")} ({selectedCoupon.soldCount} ingressos × R$ {INFLUENCER_COMMISSION_PER_TICKET.toFixed(2).replace(".", ",")})
+            </p>
             {/* Resumo Rápido */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6 p-3 rounded-2xl bg-[#0b1930]/60 border border-[#c9a227]/20 text-center">
               <div>
