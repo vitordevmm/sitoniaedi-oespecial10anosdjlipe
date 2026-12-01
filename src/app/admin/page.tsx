@@ -18,12 +18,55 @@ import {
   Settings,
   ShieldCheck,
   Tag,
+  Clock3,
+  Undo2,
 } from "lucide-react";
 import { EventConfig } from "@/types/config";
 
 const MASTER_ADMIN_EMAIL = "vitorhugonascimentosique@gmail.com";
 
 type AdminMainTab = "geral" | "ingressos" | "cupons" | "cortesias" | "usuarios" | "configuracoes";
+type PendingAction = { id: number; label: string; expiresAt: number };
+
+function PendingActionToast({ action, onCancel }: { action: PendingAction; onCancel: (id: number) => void }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 100);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const remainingMs = Math.max(0, action.expiresAt - now);
+  const progress = (remainingMs / 5000) * 100;
+
+  return (
+    <div className="w-full shrink-0 overflow-hidden rounded-2xl border border-[#c9a227]/55 bg-[#101116] shadow-[0_16px_40px_rgba(0,0,0,0.65),0_0_20px_rgba(201,162,39,0.12)] animate-in slide-in-from-bottom-5 duration-200">
+      <div className="flex items-start gap-3 px-4 pt-4 pb-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#c9a227]/35 bg-[#c9a227]/10 text-[#f5e6b8]">
+          <Clock3 className="h-4 w-4" aria-hidden="true" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#c9a227]">Ação pendente</p>
+          <p className="mt-0.5 text-sm font-semibold leading-snug text-[#f6f8fc] break-words">{action.label}</p>
+          <p className="mt-1 text-xs text-[#a8b2c3]">Você pode cancelar antes de enviar.</p>
+        </div>
+        <span aria-hidden="true" className="shrink-0 rounded-lg border border-[#c9a227]/30 bg-[#0b1930] px-2 py-1 text-xs font-bold tabular-nums text-[#f5e6b8]">
+          {Math.ceil(remainingMs / 1000)}s
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-3 px-4 pb-3">
+        <span className="text-[11px] text-[#a8b2c3]">Após o prazo, a ação será enviada.</span>
+        <button type="button" onClick={() => onCancel(action.id)} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#c9a227] bg-[#c9a227]/15 px-3 text-xs font-bold text-[#f5e6b8] transition-colors hover:bg-[#c9a227]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5e6b8]">
+          <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+          Cancelar ação
+        </button>
+      </div>
+      <div className="h-1 w-full bg-[#0b1930]" aria-hidden="true">
+        <div className="h-full bg-gradient-to-r from-[#c9a227] to-[#f5e6b8] transition-[width] duration-100 ease-linear motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+      </div>
+    </div>
+  );
+}
 
 export default function AdminPage() {
   const { user, profile, loading: authLoading, logout } = useAuth();
@@ -69,7 +112,7 @@ export default function AdminPage() {
 
   // Toast flutuante interno de notificações do painel
   const [adminToast, setAdminToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
-  const [pendingActions, setPendingActions] = useState<Array<{ id: number; label: string }>>([]);
+  const [pendingActions, setPendingActions] = useState<PendingAction[]>([]);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nextActionId = useRef(0);
   const pendingTimers = useRef(new Map<number, { timer: ReturnType<typeof setTimeout>; resolve: (proceed: boolean) => void }>());
@@ -82,13 +125,14 @@ export default function AdminPage() {
 
   const queueAction = (label: string): Promise<boolean> => new Promise((resolve) => {
     const id = ++nextActionId.current;
+    const expiresAt = Date.now() + 5000;
     const timer = setTimeout(() => {
       pendingTimers.current.delete(id);
       setPendingActions((current) => current.filter((action) => action.id !== id));
       resolve(true);
     }, 5000);
     pendingTimers.current.set(id, { timer, resolve });
-    setPendingActions((current) => [...current, { id, label }]);
+    setPendingActions((current) => [...current, { id, label, expiresAt }]);
   });
 
   const cancelAction = (id: number) => {
@@ -476,18 +520,13 @@ export default function AdminPage() {
       />
 
       {/* TOAST DE NOTIFICAÇÃO FLUTUANTE */}
-      <div className="fixed bottom-6 right-4 sm:right-6 z-[60] flex flex-col gap-2 max-w-[calc(100vw-2rem)]" role="status" aria-live="polite">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[60] flex w-[min(24rem,calc(100vw-2rem))] max-h-[70vh] flex-col gap-2 overflow-y-auto" role="status" aria-live="polite">
         {adminToast && (
-          <div className={`px-4 py-3 rounded-xl border shadow-[0_10px_30px_rgba(0,0,0,0.8)] text-xs font-bold animate-in slide-in-from-bottom-5 duration-200 ${adminToast.type === "success" ? "bg-[#0b1930] border-emerald-500/50 text-emerald-300" : "bg-[#0b1930] border-red-500/50 text-red-300"}`}>
+          <div className={`shrink-0 px-4 py-3 rounded-xl border shadow-[0_10px_30px_rgba(0,0,0,0.8)] text-xs font-bold animate-in slide-in-from-bottom-5 duration-200 ${adminToast.type === "success" ? "bg-[#0b1930] border-emerald-500/50 text-emerald-300" : "bg-[#0b1930] border-red-500/50 text-red-300"}`}>
             {adminToast.message}
           </div>
         )}
-        {pendingActions.map((action) => (
-          <div key={action.id} className="rounded-xl border border-[#c9a227]/70 bg-[#101116] px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.8)] flex items-center gap-3 text-xs text-[#f6f8fc]">
-            <span><strong>{action.label}</strong> em 5 segundos</span>
-            <button type="button" onClick={() => cancelAction(action.id)} className="shrink-0 rounded-lg bg-[#c9a227] px-3 py-2 font-bold text-[#07090d] hover:bg-[#f5e6b8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5e6b8]">Cancelar ação</button>
-          </div>
-        ))}
+        {pendingActions.map((action) => <PendingActionToast key={action.id} action={action} onCancel={cancelAction} />)}
       </div>
 
       {/* CONTAINER PRINCIPAL */}
