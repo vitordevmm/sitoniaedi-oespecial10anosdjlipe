@@ -22,16 +22,16 @@
   - O palco **NÃO** será 360° nesta edição especial. É um palco frontal de grande porte com painéis de LED e mesa central do DJ Lipe.
   - **Estrutura Oficial de Setores (Contexto Oficial):**
     1. **Pista Geral & Bar Central:** Ampla arena com visão frontal de todo o show, mega Bar Central para atendimento rápido e banheiros exclusivos de pista (Destaque "Favorito do Público" com venda online direta).
-    2. **Lounge Rosa (12 Carros):** Ala lateral esquerda, área segura com gradil separando os carros e os grupos, espaço privado para o grupo e o veículo, atendimento por garçons para não pegar filas, valor sob consulta via WhatsApp oficial (`+55 34 9153-5921`).
-    3. **Lounge Azul (12 Carros):** Ala lateral direita, área segura com gradil separando os carros e os grupos, espaço privado para o grupo e o veículo, atendimento por garçons para não pegar filas, valor sob consulta via WhatsApp oficial (`+55 34 9153-5921`).
+    2. **Lounge Rosa (12 Carros):** Ala lateral esquerda, área segura com gradil separando os carros e os grupos, espaço privado para o grupo e o veículo, sem serviço de garçons, valor sob consulta via WhatsApp oficial (`+55 34 9153-5921`).
+    3. **Lounge Azul (12 Carros):** Ala lateral direita, área segura com gradil separando os carros e os grupos, espaço privado para o grupo e o veículo, sem serviço de garçons, valor sob consulta via WhatsApp oficial (`+55 34 9153-5921`).
     4. **Camarote no Palco (Apenas 4 Unidades):** Exclusivos, área privativa montada diretamente no palco ao lado da mesa do DJ Lipe, com banheiro exclusivo e serviço de garçom, valor sob consulta via WhatsApp oficial (`+55 34 9153-5921`).
   - **Grade de Ingressos (4 Cards Oficiais):**
     1. **Pista (1º Lote - R$ 60,00):** Venda online direta com destaque "Favorito do Público".
-    2. **Lounge Rosa (12 Vagas):** Ala lateral esquerda para veículos, área segura com gradil, garçons e espaço privativo, valor sob consulta via WhatsApp oficial (`+55 34 9153-5921`) com mensagem pré-configurada.
-    3. **Lounge Azul (12 Vagas):** Ala lateral direita para veículos, área segura com gradil, garçons e espaço privativo, valor sob consulta via WhatsApp oficial (`+55 34 9153-5921`) com mensagem pré-configurada.
+    2. **Lounge Rosa (12 Vagas):** Ala lateral esquerda para veículos, área segura com gradil e espaço privativo, sem garçons, valor sob consulta via WhatsApp oficial (`+55 34 9153-5921`) com mensagem pré-configurada.
+    3. **Lounge Azul (12 Vagas):** Ala lateral direita para veículos, área segura com gradil e espaço privativo, sem garçons, valor sob consulta via WhatsApp oficial (`+55 34 9153-5921`) com mensagem pré-configurada.
     4. **Camarote no Palco (Apenas 4 Unidades):** Exclusivo no palco com área privativa, banheiro exclusivo e garçons, valor sob consulta via WhatsApp oficial (`+55 34 9153-5921`) com mensagem pré-configurada.
   - **Canal Oficial de Atendimento & Reservas WhatsApp:** `+55 34 9153-5921`
-- **Informações dos setores no frontend:** Camarote no Palco para 10 pessoas maiores de 18 anos, com 10 ingressos unissex, vista privilegiada e pufe ou sofá; não anunciar entrada prioritária. Lounges Rosa e Azul para até 10 pessoas maiores de 18 anos por reserva, com 10 ingressos unissex, 2 ingressos para acesso do carro, 1 vaga para o carro e 1 pufe ou sofá; manter a indicação de 12 vagas por ala. Os benefícios de bebidas informados pela produção dependem de comunicação adequada ao público adulto.
+- **Informações dos setores no frontend:** Camarote no Palco para 10 pessoas maiores de 18 anos, com 10 ingressos unissex, vista privilegiada, pufe ou sofá, água e suco inclusos; não anunciar entrada prioritária. Lounges Rosa e Azul para até 10 pessoas maiores de 18 anos por reserva, com 10 ingressos unissex, 2 ingressos para acesso do carro, 1 vaga para o carro e 1 pufe ou sofá; manter a indicação de 12 vagas por ala e não prometer serviço de garçons. Outros benefícios de bebidas informados pela produção dependem de comunicação adequada ao público adulto.
 - **Hierarquia de Marcas (Brand Hierarchy):**
   - ⭐ **Estrela Principal / Foco Central:** **Especial 10 Anos DJ Lipe** (O evento celebra a década de carreira do DJ Lipe).
   - 📢 **Marca Anunciadora / Selo:** **Sintonia** (A Sintonia é a marca/festival anunciador, sob a assinatura oficial "Sintonia Edição Especial 10 Anos DJ Lipe").

@@ -488,7 +488,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                  <span>Área segura com gradil e atendimento por garçons</span>
+                  <span>Área segura com gradil separando carros e grupos</span>
                 </div>
               </div>
 
@@ -542,7 +542,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-sky-400 flex-shrink-0" />
-                  <span>Área segura com gradil e atendimento por garçons</span>
+                  <span>Área segura com gradil separando carros e grupos</span>
                 </div>
               </div>
 
@@ -589,6 +589,10 @@ export default function Home() {
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#c9a227] flex-shrink-0" />
                   <span>Vista privilegiada e pufe ou sofá</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#c9a227] flex-shrink-0" />
+                  <span>Água e suco inclusos</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#c9a227] flex-shrink-0" />
