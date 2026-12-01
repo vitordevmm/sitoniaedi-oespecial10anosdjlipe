@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import {
   X,
@@ -19,6 +19,7 @@ import {
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { TermsModal, TermsTab } from "@/components/legal/TermsModal";
+import { isValidCpf } from "@/lib/validations/user";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -41,6 +42,8 @@ export function AuthModal({ isOpen, onClose, defaultTab = "login" }: AuthModalPr
   const [cpf, setCpf] = useState("");
   const [telefone, setTelefone] = useState("");
   const [dataNascimento, setDataNascimento] = useState("");
+  const [cpfLookupStatus, setCpfLookupStatus] = useState<"idle" | "loading" | "found" | "manual">("idle");
+  const lookupRequest = useRef(0);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
   const [termsInitialTab, setTermsInitialTab] = useState<TermsTab>("geral");
@@ -54,8 +57,25 @@ export function AuthModal({ isOpen, onClose, defaultTab = "login" }: AuthModalPr
       setTab(defaultTab);
       setError(null);
       setSuccess(null);
+    } else {
+      lookupRequest.current += 1;
+      setCpfLookupStatus("idle");
+      setCpf("");
+      setNome("");
+      setDataNascimento("");
+      setTermsAccepted(false);
     }
   }, [isOpen, defaultTab]);
+
+  useEffect(() => {
+    if (tab !== "register") {
+      lookupRequest.current += 1;
+      setCpfLookupStatus("idle");
+      setCpf("");
+      setNome("");
+      setDataNascimento("");
+    }
+  }, [tab]);
 
   if (!isOpen) return null;
 
@@ -66,6 +86,47 @@ export function AuthModal({ isOpen, onClose, defaultTab = "login" }: AuthModalPr
     else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3");
     else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, "$1.$2");
     setCpf(v);
+    setNome("");
+    setDataNascimento("");
+    setCpfLookupStatus("idle");
+    lookupRequest.current += 1;
+  };
+
+  const handleCpfLookup = async () => {
+    const cleanCpf = cpf.replace(/\D/g, "");
+    if (!isValidCpf(cleanCpf)) {
+      setError("Confira o CPF antes de consultar.");
+      return;
+    }
+    if (!termsAccepted) {
+      setError("Aceite os termos e a política de privacidade antes de consultar seus dados.");
+      return;
+    }
+    const requestId = ++lookupRequest.current;
+    setError(null);
+    setCpfLookupStatus("loading");
+    try {
+      const response = await fetch("/api/auth/cpf-lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cpf: cleanCpf, consent: true }),
+        cache: "no-store",
+      });
+      const result = await response.json();
+      if (requestId !== lookupRequest.current) return;
+      if (response.status === 400) {
+        setError(result.error || "Confira o CPF informado.");
+        setCpfLookupStatus("idle");
+      } else if (response.ok && result.status === "found") {
+        setNome(result.name);
+        setDataNascimento(result.birthDate);
+        setCpfLookupStatus("found");
+      } else {
+        setCpfLookupStatus("manual");
+      }
+    } catch {
+      if (requestId === lookupRequest.current) setCpfLookupStatus("manual");
+    }
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -130,6 +191,9 @@ export function AuthModal({ isOpen, onClose, defaultTab = "login" }: AuthModalPr
         await login(loginIdentifier, password);
         onClose();
       } else if (tab === "register") {
+        if (cpfLookupStatus !== "found" && cpfLookupStatus !== "manual") {
+          throw new Error("Consulte o CPF ou escolha preencher os dados manualmente.");
+        }
         if (!termsAccepted) {
           throw new Error("Você deve aceitar os Termos de Uso e a Política de Privacidade para criar sua conta.");
         }
@@ -270,24 +334,6 @@ export function AuthModal({ isOpen, onClose, defaultTab = "login" }: AuthModalPr
             {/* REGISTER FIELDS */}
             {tab === "register" && (
               <>
-                {/* Nome Completo */}
-                <div>
-                  <label className="block text-[11px] uppercase tracking-wider text-[#a8b2c3] font-semibold mb-1.5">
-                    Nome Completo *
-                  </label>
-                  <div className="relative">
-                    <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8b2c3]" />
-                    <input
-                      type="text"
-                      required
-                      value={nome}
-                      onChange={(e) => setNome(e.target.value)}
-                      placeholder="Seu nome completo"
-                      className="w-full pl-10 pr-4 py-3 sm:py-2.5 min-h-[46px] rounded-xl bg-[#07090d] border border-[#0b1930] text-base sm:text-sm text-[#f6f8fc] placeholder-[#a8b2c3]/40 focus:outline-none focus:border-[#c9a227] transition-colors"
-                    />
-                  </div>
-                </div>
-
                 {/* CPF e Telefone (Grid 2 colunas) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -325,15 +371,40 @@ export function AuthModal({ isOpen, onClose, defaultTab = "login" }: AuthModalPr
                   </div>
                 </div>
 
-                {/* Data de Nascimento com Calendário Especial */}
-                <DatePicker
-                  label="Data de Nascimento"
-                  required
-                  value={dataNascimento}
-                  onChange={(iso) => setDataNascimento(iso)}
-                  mode="birthdate"
-                  placeholder="DD/MM/AAAA"
-                />
+                {cpfLookupStatus === "idle" && (
+                  <div className="space-y-2 rounded-xl border border-[#c9a227]/25 bg-[#0b1930]/50 p-3">
+                    <p className="text-xs text-[#a8b2c3]">Consulte seu CPF para preencher nome e nascimento. A consulta usa um serviço externo após seu aceite dos termos.</p>
+                    {!termsAccepted && <p className="text-xs text-[#f5e6b8]">Marque o aceite dos termos abaixo para habilitar a consulta.</p>}
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={handleCpfLookup} disabled={!termsAccepted || cpf.replace(/\D/g, "").length !== 11} className="min-h-11 rounded-lg border border-[#c9a227]/60 bg-[#c9a227]/15 px-3 text-xs font-bold text-[#f5e6b8] disabled:opacity-50">Consultar CPF</button>
+                      <button type="button" onClick={() => setCpfLookupStatus("manual")} className="min-h-11 rounded-lg px-3 text-xs font-semibold text-[#a8b2c3] hover:text-[#f6f8fc]">Preencher manualmente</button>
+                    </div>
+                  </div>
+                )}
+
+                {cpfLookupStatus === "loading" && <div role="status" className="flex items-center gap-2 rounded-xl border border-[#0b1930] bg-[#07090d] p-3 text-xs text-[#a8b2c3]"><Loader2 className="h-4 w-4 animate-spin text-[#c9a227]" /> Consultando seus dados...</div>}
+
+                {cpfLookupStatus === "found" && (
+                  <div className="space-y-2 rounded-xl border border-[#c9a227]/35 bg-[#0b1930]/50 p-3 text-xs">
+                    <p className="flex items-center gap-2 font-bold text-[#f5e6b8]"><CheckCircle2 className="h-4 w-4" /> Dados encontrados para o CPF informado</p>
+                    <p className="text-[#f6f8fc]">Nome: {nome}</p>
+                    <p className="text-[#f6f8fc]">Nascimento: {dataNascimento.split("-").reverse().join("/")}</p>
+                  </div>
+                )}
+
+                {cpfLookupStatus === "manual" && (
+                  <div className="space-y-3">
+                    <p className="text-xs text-[#a8b2c3]">Preencha seus dados conforme o documento oficial.</p>
+                    <div>
+                      <label htmlFor="register-name" className="block text-[11px] uppercase tracking-wider text-[#a8b2c3] font-semibold mb-1.5">Nome Completo *</label>
+                      <div className="relative">
+                        <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8b2c3]" />
+                        <input id="register-name" type="text" required value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Seu nome completo" className="w-full pl-10 pr-4 py-3 sm:py-2.5 min-h-[46px] rounded-xl bg-[#07090d] border border-[#0b1930] text-base sm:text-sm text-[#f6f8fc] placeholder-[#a8b2c3]/40 focus:outline-none focus:border-[#c9a227] transition-colors" />
+                      </div>
+                    </div>
+                    <DatePicker label="Data de Nascimento" required value={dataNascimento} onChange={(iso) => setDataNascimento(iso)} mode="birthdate" placeholder="DD/MM/AAAA" />
+                  </div>
+                )}
               </>
             )}
 
@@ -481,7 +552,14 @@ export function AuthModal({ isOpen, onClose, defaultTab = "login" }: AuthModalPr
                   <div className="pt-0.5">
                     <Checkbox
                       checked={termsAccepted}
-                      onCheckedChange={(val) => setTermsAccepted(val)}
+                      onCheckedChange={(val) => {
+                        setTermsAccepted(val);
+                        if (!val && cpfLookupStatus === "found") {
+                          setNome("");
+                          setDataNascimento("");
+                          setCpfLookupStatus("idle");
+                        }
+                      }}
                       required
                     />
                   </div>

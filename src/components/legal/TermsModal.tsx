@@ -433,6 +433,9 @@ export function TermsModal({ isOpen, onClose, initialTab = "geral" }: TermsModal
                   Em conformidade com a LGPD, você possui o direito de solicitar a confirmação do tratamento, retificação de dados incorretos ou 
                   exclusão de sua conta após o término da prestação de serviços do evento, mediante contato com nossos canais oficiais de atendimento.
                 </p>
+                <p className="mt-3">
+                  Se você escolher consultar o CPF no cadastro, o número informado será enviado ao serviço APICPF para preencher nome e data de nascimento. A consulta é opcional; você pode informar esses dados manualmente. O site não exibe a chave de acesso ao serviço.
+                </p>
               </div>
             </div>
           )}

@@ -132,6 +132,7 @@ Como o evento receberá **milhares de pessoas** com alta demanda simultânea, ha
    - `createdAt`: Timestamp
    - `updatedAt`: Timestamp
 6. **Autenticação Multi-Identificador (E-mail, CPF ou Celular):**
+   - No cadastro, a consulta opcional de CPF ocorre exclusivamente pelo backend `/api/auth/cpf-lookup`, depois de ação explícita e aceite dos termos. A chave `APICPF_API_KEY` fica apenas em variável de ambiente do servidor e nunca no frontend ou Git. Resposta válida preenche nome e nascimento; falha, limite ou indisponibilidade liberam campos manuais. CPF inválido é rejeitado antes da consulta. O endpoint confere o cabeçalho Origin, valida resposta e CPF coincidente, limita corpo e tempo de rede, não registra CPF/IP em texto puro e usa transação Firestore para limitar 3 consultas/hora/IP, 1/dia/CPF e 5/dia globalmente por padrão. Origin e IP não distinguem com certeza um cliente de um bot; sem desafio antibot configurado, o limite global é a proteção de custos. A consulta pode consumir crédito externo; após o teto, o cadastro manual permanece disponível. A política de privacidade informa o envio opcional do CPF ao provedor.
    - No login e recuperação de senha, o usuário pode se identificar livremente por **E-mail**, **CPF** ou **Celular (WhatsApp)** através de seletores em pills no `AuthModal.tsx`.
    - O campo aplica máscara em tempo real dinâmica para CPF (`000.000.000-00`) e Celular (`(DD) 90000-0000`).
    - Para manter as regras estritas de segurança do Firestore (onde consultas não autenticadas em `/usuarios` são bloqueadas contra scraping), a resolução do identificador ocorre no backend através da rota segura `/api/auth/lookup` via Firebase Admin SDK.
@@ -185,6 +186,7 @@ Como o evento receberá **milhares de pessoas** com alta demanda simultânea, ha
 ## 6. Stack Tecnológica e Habilidades (Skills) Vinculadas
 
 - **Frontend & Backend:** Next.js `16.4.6` (App Router), React, TypeScript. `next` e `eslint-config-next` são mantidos na mesma versão exata para receber as correções de segurança da linha 16.4. `serverExternalPackages: ["firebase-admin", "@google-cloud/firestore"]` configurado no `next.config.ts` para suporte nativo ao Firebase Admin SDK no Turbopack. `sharp` é dependência direta usada apenas no backend para gerar os PNGs de logos e QR Code do e-mail; `outputFileTracingIncludes` inclui os arquivos de marca nas rotas `/api/**` da Vercel.
+- **Overrides de segurança transitiva:** `@grpc/grpc-js` `1.14.6` e `cross-spawn` `7.1.0` evitam versões com alertas altos/críticos identificados pelo `npm audit` em 01/12/2026. O lockfile deve acompanhar esses overrides.
 - **Estilização & Componentes:** Tailwind CSS, Radix UI / Shadcn UI, Lucide Icons, animações fluidas e micro-interações. Componentes dedicados com identidade Dark & Gold: `@/components/ui/DatePicker.tsx`, `@/components/ui/Checkbox.tsx`.
 - **Banco de Dados & Autenticação:** Firebase Cloud Firestore + Firebase Authentication (preparado para migração em lote da base existente).
 - **Gateway de Pagamento:** Mercado Pago (SDK Oficial Node/JS, Checkout Transparente e Webhooks).

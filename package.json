@@ -36,6 +36,8 @@
     "typescript": "^5"
   },
   "overrides": {
+    "@grpc/grpc-js": "1.14.6",
+    "cross-spawn": "7.1.0",
     "jwks-rsa": {
       "jose": "4.15.9"
     }
