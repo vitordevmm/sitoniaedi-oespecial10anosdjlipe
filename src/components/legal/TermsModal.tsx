@@ -35,10 +35,10 @@ export function TermsModal({ isOpen, onClose, initialTab = "geral" }: TermsModal
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header Glow Bar */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#c9a227] via-[#f5e6b8] to-[#c9a227]" />
+        <div className="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#c9a227] via-[#f5e6b8] to-[#c9a227]" />
 
         {/* Modal Header */}
-        <div className="p-5 sm:p-6 pb-4 border-b border-[#0b1930] flex items-center justify-between">
+        <div className="p-5 sm:p-6 pb-4 border-b border-[#0b1930] flex shrink-0 items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#0b1930] text-[#c9a227] border border-[#c9a227]/30">
@@ -64,49 +64,49 @@ export function TermsModal({ isOpen, onClose, initialTab = "geral" }: TermsModal
         </div>
 
         {/* Tab Selector Navigation */}
-        <div className="px-5 sm:px-6 pt-3 pb-2 border-b border-[#0b1930] bg-[#07090d]/60 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="px-5 sm:px-6 py-3 border-b border-[#0b1930] bg-[#07090d]/60 grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab("geral")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 ${
+            className={`min-w-0 min-h-11 px-3 py-2 rounded-xl text-xs font-bold leading-snug text-center transition-all flex items-center justify-center gap-2 border ${
               activeTab === "geral"
-                ? "bg-[#c9a227] text-[#07090d] shadow-[0_0_15px_rgba(201,162,39,0.3)]"
-                : "text-[#a8b2c3] hover:text-[#f6f8fc] hover:bg-[#0b1930]"
+                ? "bg-[#c9a227]/15 text-[#f5e6b8] border-[#c9a227] shadow-[inset_0_0_0_1px_rgba(245,230,184,0.12)]"
+                : "text-[#a8b2c3] border-[#0b1930] hover:text-[#f5e6b8] hover:border-[#c9a227]/50 hover:bg-[#0b1930]"
             }`}
           >
-            <FileText className="w-3.5 h-3.5" />
+            <FileText className="w-3.5 h-3.5 shrink-0" />
             <span>Termos de Uso & Ingressos</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("lounges")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 ${
+            className={`min-w-0 min-h-11 px-3 py-2 rounded-xl text-xs font-bold leading-snug text-center transition-all flex items-center justify-center gap-2 border ${
               activeTab === "lounges"
-                ? "bg-[#c9a227] text-[#07090d] shadow-[0_0_15px_rgba(201,162,39,0.3)]"
-                : "text-[#a8b2c3] hover:text-[#f6f8fc] hover:bg-[#0b1930]"
+                ? "bg-[#c9a227]/15 text-[#f5e6b8] border-[#c9a227] shadow-[inset_0_0_0_1px_rgba(245,230,184,0.12)]"
+                : "text-[#a8b2c3] border-[#0b1930] hover:text-[#f5e6b8] hover:border-[#c9a227]/50 hover:bg-[#0b1930]"
             }`}
           >
-            <Car className="w-3.5 h-3.5" />
+            <Car className="w-3.5 h-3.5 shrink-0" />
             <span>Regulamento Lounges Automotivos</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("privacidade")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 ${
+            className={`min-w-0 min-h-11 px-3 py-2 rounded-xl text-xs font-bold leading-snug text-center transition-all flex items-center justify-center gap-2 border ${
               activeTab === "privacidade"
-                ? "bg-[#c9a227] text-[#07090d] shadow-[0_0_15px_rgba(201,162,39,0.3)]"
-                : "text-[#a8b2c3] hover:text-[#f6f8fc] hover:bg-[#0b1930]"
+                ? "bg-[#c9a227]/15 text-[#f5e6b8] border-[#c9a227] shadow-[inset_0_0_0_1px_rgba(245,230,184,0.12)]"
+                : "text-[#a8b2c3] border-[#0b1930] hover:text-[#f5e6b8] hover:border-[#c9a227]/50 hover:bg-[#0b1930]"
             }`}
           >
-            <Lock className="w-3.5 h-3.5" />
+            <Lock className="w-3.5 h-3.5 shrink-0" />
             <span>Política de Privacidade (LGPD)</span>
           </button>
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="p-5 sm:p-7 overflow-y-auto space-y-6 text-sm text-[#a8b2c3] leading-relaxed custom-scrollbar">
+        <div className="min-h-0 p-5 sm:p-7 overflow-y-auto space-y-6 text-sm text-[#a8b2c3] leading-relaxed custom-scrollbar">
           {/* ========================================================= */}
           {/* TAB 1: TERMOS DE USO & INGRESSOS                          */}
           {/* ========================================================= */}
@@ -439,7 +439,7 @@ export function TermsModal({ isOpen, onClose, initialTab = "geral" }: TermsModal
         </div>
 
         {/* Modal Bottom Action Footer */}
-        <div className="p-4 sm:p-5 border-t border-[#0b1930] bg-[#07090d] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 border-t border-[#0b1930] bg-[#07090d] flex shrink-0 flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-[11px] text-[#a8b2c3] text-center sm:text-left">
             GHVE Eventos & RL Produções • Tupaciguara - MG
           </p>

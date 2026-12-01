@@ -243,6 +243,7 @@ As regras operacionais e contratuais estabelecidas pelas produtoras **GHVE Event
    - **Penalidade Máxima Sem Estorno:** A localização de qualquer bebida externa oculta acarreta retirada imediata do veículo do evento, devolução dos itens na saída e **PERDA TOTAL DE ESTORNO OU REEMBOLSO** por quebra de regra contratual essencial.
    - **Imobilidade do Veículo:** Veículos devem permanecer estacionados e imóveis durante todo o festival até a liberação e orientação final da produção.
 4. **Consentimento Obrigatório no Cadastro (LGPD):**
+   - O seletor de três abas do `TermsModal.tsx` usa grade responsiva, com textos que quebram linha sem barras de rolagem próprias. A aba ativa recebe fundo azul escuro com borda e texto no dourado oficial; apenas o corpo longo do documento rola verticalmente.
    - A criação de conta oficial exige marcação explícita de concordância com os Termos de Uso, Regulamento dos Lounges e Política de Privacidade de dados.
    - Os documentos completos ficam permanentemente disponíveis no modal dedicado (`TermsModal.tsx`), no rodapé global e na rota dedicada [`/termos`](file:///src/app/termos/page.tsx).
 
