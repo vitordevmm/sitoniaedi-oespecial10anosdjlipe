@@ -8,7 +8,7 @@ export const CONFIG_DOC_ID = "evento";
  * Retorna as configurações oficiais do evento salvas no Firestore,
  * mescladas com os padrões caso algum campo esteja ausente.
  */
-export async function getEventConfigFromDb(): Promise<EventConfig> {
+export async function getEventConfigFromDb(options?: { fallbackOnError?: boolean }): Promise<EventConfig> {
   try {
     const db = await getAdminDb();
     const docRef = db.collection(CONFIG_DOC_PATH).doc(CONFIG_DOC_ID);
@@ -35,6 +35,7 @@ export async function getEventConfigFromDb(): Promise<EventConfig> {
     };
   } catch (err) {
     console.error("[getEventConfigFromDb] Erro ao ler configuracoes/evento:", err);
+    if (options?.fallbackOnError === false) throw err;
     return DEFAULT_EVENT_CONFIG;
   }
 }

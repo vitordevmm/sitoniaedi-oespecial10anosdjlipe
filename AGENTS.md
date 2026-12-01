@@ -155,6 +155,7 @@ Como o evento receberá **milhares de pessoas** com alta demanda simultânea, ha
      - O seletor de documento foi travado via CSS (`pointer-events: none`, `-webkit-appearance: none`) e teve sua setinha SVG ocultada, funcionando como um elegante prefixo integrado dourado (`CPF |`) sem abrir dropdowns nativos brancos ou opções de CNPJ desnecessárias para ingressos nominais de festival.
 
 10. **Sincronização Dinâmica em Cascata de Lotes e Preços (/configuracoes/evento):**
+    - A Home inicia sem preço/lote pré-preenchido e exibe skeleton até `/api/admin/config` responder; card e barra móvel só habilitam compra com lote ativo válido. Em erro de leitura, exibe indisponibilidade sem mostrar o preço padrão. O GET de configuração não usa fallback em erro de Firestore e envia `Cache-Control: no-store`, evitando a troca visível de R$ 60 para o preço configurado.
     - Todas as rotas de emissão e checkout consomem o helper centralizado @/lib/firebase/eventConfig.ts (getActiveLotForSector e getEventConfigFromDb).
     - Qualquer alteração feita na aba de configurações do painel admin reflete de forma atômica no preço e nome do lote:
       1. **Home:** Cards de setores e CTA de compra.

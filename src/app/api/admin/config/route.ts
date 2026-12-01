@@ -14,8 +14,8 @@ import { getEventConfigFromDb } from "@/lib/firebase/eventConfig";
  */
 export async function GET() {
   try {
-    const config = await getEventConfigFromDb();
-    return NextResponse.json({ config });
+    const config = await getEventConfigFromDb({ fallbackOnError: false });
+    return NextResponse.json({ config }, { headers: { "Cache-Control": "no-store" } });
   } catch (error: any) {
     console.error("[Config GET Error]:", error);
     return NextResponse.json(

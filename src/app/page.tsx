@@ -32,7 +32,7 @@ import { AuthModal } from "@/components/auth/AuthModal";
 import { TermsModal, TermsTab } from "@/components/legal/TermsModal";
 import { Navbar } from "@/components/layout/Navbar";
 import { EventCountdown } from "@/components/home/EventCountdown";
-import { EventConfig, DEFAULT_EVENT_CONFIG } from "@/types/config";
+import { EventConfig } from "@/types/config";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
 import { GlowBadge } from "@/components/ui/GlowBadge";
 import { CheckoutModal } from "@/components/checkout/CheckoutModal";
@@ -55,7 +55,9 @@ export default function Home() {
   const [couponToast, setCouponToast] = useState<string | null>(null);
 
   // Configurações dinâmicas de lotes e preços do evento
-  const [eventConfig, setEventConfig] = useState<EventConfig>(DEFAULT_EVENT_CONFIG);
+  const [eventConfig, setEventConfig] = useState<EventConfig | null>(null);
+  const [configLoading, setConfigLoading] = useState(true);
+  const [configError, setConfigError] = useState(false);
 
   useEffect(() => {
     // 1. Detecta redirecionamento de tentativa de acesso não autorizada a /admin
@@ -90,22 +92,22 @@ export default function Home() {
 
   useEffect(() => {
     // 2. Carrega configurações ativas do evento para atualizar lotes e preços
-    fetch("/api/admin/config")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.config) {
-          setEventConfig(data.config);
-        }
+    fetch("/api/admin/config", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error("Falha ao carregar os lotes.");
+        return res.json();
       })
-      .catch(() => {});
+      .then((data) => {
+        const lot = data.config?.lotes?.find((item: { sector: string; active: boolean }) => item.sector === "pista" && item.active);
+        if (!lot || !Number.isFinite(Number(lot.price))) throw new Error("Lote ativo indisponível.");
+        setEventConfig(data.config);
+      })
+      .catch(() => setConfigError(true))
+      .finally(() => setConfigLoading(false));
   }, []);
 
   // Lote ativo da pista
-  const activePistaLot =
-    eventConfig.lotes.find((l) => l.sector === "pista" && l.active) || {
-      name: "1º Lote Oficial",
-      price: 60,
-    };
+  const activePistaLot = eventConfig?.lotes.find((l) => l.sector === "pista" && l.active);
 
   const toggleFaq = (index: number) => {
     setOpenFaq((prev) => (prev === index ? null : index));
@@ -254,7 +256,7 @@ export default function Home() {
                   Ingressos
                 </p>
                 <p className="text-xs sm:text-sm font-bold text-[#f5e6b8] leading-tight">
-                  {activePistaLot.name}
+                  {activePistaLot?.name ?? (configError ? "Lote indisponível" : <span className="inline-block h-4 w-24 rounded bg-[#c9a227]/20 animate-pulse" aria-label="Carregando lote" />)}
                 </p>
               </div>
             </div>
@@ -390,7 +392,7 @@ export default function Home() {
               </div>
               <div className="flex justify-between items-center h-7 mb-4">
                 <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded bg-[#0b1930] text-[#f5e6b8] border border-[#c9a227]/30">
-                  {activePistaLot.name}
+                  {activePistaLot?.name ?? (configError ? "Lote indisponível" : <span className="inline-block h-3 w-20 rounded bg-[#c9a227]/20 animate-pulse" aria-label="Carregando lote" />)}
                 </span>
                 <span className="text-xs text-[#a8b2c3] flex items-center gap-1">
                   <Users className="w-3.5 h-3.5 text-[#c9a227]" /> Arena Principal
@@ -423,12 +425,22 @@ export default function Home() {
               <div className="mt-auto">
                 <div className="pt-4 border-t border-[#0b1930] h-[78px] flex flex-col justify-center mb-5">
                   <span className="text-xs text-[#a8b2c3] uppercase tracking-wider font-medium leading-none">Valor Oficial</span>
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span className="text-sm font-semibold text-[#f5e6b8]">R$</span>
-                    <span className="text-3xl sm:text-4xl font-extrabold text-[#f5e6b8] leading-none">{activePistaLot.price}</span>
-                    <span className="text-xs text-[#f5e6b8]">,00</span>
-                  </div>
-                  <p className="text-[11px] text-[#a8b2c3] mt-1 leading-none">{activePistaLot.name} Disponível</p>
+                  {activePistaLot ? (
+                    <>
+                      <div className="flex items-baseline gap-1 mt-1">
+                        <span className="text-sm font-semibold text-[#f5e6b8]">R$</span>
+                        <span className="text-3xl sm:text-4xl font-extrabold text-[#f5e6b8] leading-none">{Number(activePistaLot.price).toFixed(2).replace(".", ",")}</span>
+                      </div>
+                      <p className="text-[11px] text-[#a8b2c3] mt-1 leading-none">{activePistaLot.name} Disponível</p>
+                    </>
+                  ) : configLoading ? (
+                    <div role="status" aria-label="Carregando preço oficial" className="space-y-2 mt-2 animate-pulse">
+                      <div className="h-8 w-24 rounded bg-[#c9a227]/20" />
+                      <div className="h-3 w-32 rounded bg-[#0b1930]" />
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[#a8b2c3] mt-2">Preço indisponível. Atualize a página para tentar novamente.</p>
+                  )}
                 </div>
                 {hasTicket ? (
                   <Link
@@ -441,6 +453,7 @@ export default function Home() {
                 ) : (
                   <button
                     type="button"
+                    disabled={!activePistaLot}
                     onClick={() => {
                       if (!user) {
                         setAuthModalTab("register");
@@ -449,7 +462,7 @@ export default function Home() {
                         setCheckoutModalOpen(true);
                       }
                     }}
-                    className="h-12 w-full px-4 rounded-xl text-sm font-extrabold text-[#07090d] bg-gradient-to-r from-[#c9a227] to-[#f5e6b8] hover:opacity-95 shadow-[0_0_20px_rgba(201,162,39,0.35)] transition-all flex items-center justify-center gap-2"
+                    className="h-12 w-full px-4 rounded-xl text-sm font-extrabold text-[#07090d] bg-gradient-to-r from-[#c9a227] to-[#f5e6b8] hover:opacity-95 shadow-[0_0_20px_rgba(201,162,39,0.35)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Ticket className="w-4 h-4 flex-shrink-0" />
                     <span>GARANTIR PISTA</span>
@@ -850,6 +863,7 @@ export default function Home() {
           ) : (
             <button
               type="button"
+              disabled={!activePistaLot}
               onClick={() => {
                 if (!user) {
                   setAuthModalTab("register");
@@ -858,10 +872,10 @@ export default function Home() {
                   setCheckoutModalOpen(true);
                 }
               }}
-              className="flex-1 py-3 px-4 rounded-xl text-center text-xs font-extrabold text-[#07090d] bg-gradient-to-r from-[#c9a227] to-[#f5e6b8] flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(201,162,39,0.3)]"
+              className="flex-1 py-3 px-4 rounded-xl text-center text-xs font-extrabold text-[#07090d] bg-gradient-to-r from-[#c9a227] to-[#f5e6b8] flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(201,162,39,0.3)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Ticket className="w-4 h-4" />
-              <span>Garantir Ingresso • {activePistaLot.name} R$ {activePistaLot.price}</span>
+              <span>{activePistaLot ? `Garantir Ingresso • ${activePistaLot.name} R$ ${Number(activePistaLot.price).toFixed(2).replace(".", ",")}` : configError ? "Preço indisponível" : "Carregando preço oficial..."}</span>
             </button>
           )}
         </div>
@@ -910,14 +924,14 @@ export default function Home() {
       )}
 
       {/* CHECKOUT MERCADO PAGO MODAL */}
-      <CheckoutModal
+      {activePistaLot && <CheckoutModal
         isOpen={checkoutModalOpen}
         onClose={() => setCheckoutModalOpen(false)}
         sector="pista"
         lotName={activePistaLot.name}
         price={activePistaLot.price}
         initialCoupon={urlCoupon || undefined}
-      />
+      />}
     </div>
   );
 }
