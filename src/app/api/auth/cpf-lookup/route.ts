@@ -49,11 +49,14 @@ export async function POST(req: NextRequest) {
     const db = await getAdminDb();
     const hash = (value: string) => createHmac("sha256", apiKey).update(value).digest("hex").slice(0, 40);
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const minute = Math.floor(Date.now() / 60_000);
     const hour = Math.floor(Date.now() / 3_600_000);
     const day = Math.floor(Date.now() / 86_400_000);
     const limits = [
       { ref: db.collection("cpf_lookup_limits").doc(`ip_${hour}_${hash(ip)}`), max: 3 },
       { ref: db.collection("cpf_lookup_limits").doc(`cpf_${day}_${hash(cpf)}`), max: 1 },
+      // O plano permite 6/min e 100/dia. Mantemos margem e orçamento menor sem desafio antibot.
+      { ref: db.collection("cpf_lookup_limits").doc(`global_minute_${minute}`), max: 5 },
       { ref: db.collection("cpf_lookup_limits").doc(`global_${day}`), max: 5 },
     ];
     const allowed = await db.runTransaction(async (tx) => {
