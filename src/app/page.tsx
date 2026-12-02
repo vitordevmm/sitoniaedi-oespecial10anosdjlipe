@@ -489,7 +489,7 @@ export default function Home() {
               <div className="space-y-2.5 mb-6 flex-1 text-xs text-[#a8b2c3]">
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                  <span>10 ingressos unissex para maiores de 18 anos</span>
+                  <span>10 ingressos unissex</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-pink-400 flex-shrink-0" />
@@ -543,7 +543,7 @@ export default function Home() {
               <div className="space-y-2.5 mb-6 flex-1 text-xs text-[#a8b2c3]">
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-sky-400 flex-shrink-0" />
-                  <span>10 ingressos unissex para maiores de 18 anos</span>
+                  <span>10 ingressos unissex</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-sky-400 flex-shrink-0" />
