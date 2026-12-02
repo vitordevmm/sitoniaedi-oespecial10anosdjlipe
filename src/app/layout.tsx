@@ -74,9 +74,9 @@ export const metadata: Metadata = {
     images: ["/assets/logos/logo-especial-10-anos-lipe.svg"],
   },
   icons: {
-    icon: "/assets/logos/logo-especial-10-anos-lipe.svg",
-    shortcut: "/assets/logos/logo-especial-10-anos-lipe.svg",
-    apple: "/assets/logos/logo-especial-10-anos-lipe.svg",
+    icon: "/icon.png",
+    shortcut: "/favicon.ico",
+    apple: "/icon.png",
   },
 };
 

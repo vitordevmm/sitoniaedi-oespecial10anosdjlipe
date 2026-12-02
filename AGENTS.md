@@ -36,7 +36,7 @@
   - ⭐ **Estrela Principal / Foco Central:** **Especial 10 Anos DJ Lipe** (O evento celebra a década de carreira do DJ Lipe).
   - 📢 **Marca Anunciadora / Selo:** **Sintonia** (A Sintonia é a marca/festival anunciador, sob a assinatura oficial "Sintonia Edição Especial 10 Anos DJ Lipe").
   - 🏢 **Produtoras Oficiais:** **GHVE Eventos** e **RL Produções** (Créditos, rodapé e informações institucionais).
-  - 🏷️ **Favicon Oficial:** Ícone/Símbolo do **Especial 10 Anos DJ Lipe**.
+  - 🏷️ **Favicon Oficial:** Marca branca do **Especial 10 Anos DJ Lipe** sobre fundo azul escuro `#0b1930`, em `src/app/icon.png` e `public/favicon.ico`, para manter contraste nos resultados de busca e navegadores. O SVG oficial transparente permanece para uso no site.
   - 🌐 **Domínio Oficial de Produção:** `https://sintoniaedicaoespecial.online`
   - 📧 **Remetente Oficial de E-mails:** `Sintonia Especial 10 Anos <ingressos@sintoniaedicaoespecial.online>`
 
