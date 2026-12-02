@@ -62,6 +62,7 @@ export function CheckoutModal({
   const [timeLeft, setTimeLeft] = useState(15 * 60);
 
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
+  const statusRequestInFlight = useRef(false);
 
   // Auto-aplica cupom vindo de URL ou SessionStorage ao abrir o modal
   useEffect(() => {
@@ -191,9 +192,11 @@ export function CheckoutModal({
 
   // Polling para checar se o PIX foi pago
   useEffect(() => {
-    if (!paymentId || isApproved) return;
+    if (!isOpen || !paymentId || isApproved) return;
 
     pollingRef.current = setInterval(async () => {
+      if (document.visibilityState !== "visible" || statusRequestInFlight.current) return;
+      statusRequestInFlight.current = true;
       try {
         const res = await fetch(`/api/checkout/status?paymentId=${paymentId}`);
         if (res.ok) {
@@ -206,13 +209,15 @@ export function CheckoutModal({
         }
       } catch (err) {
         console.error("Erro no polling de status do PIX:", err);
+      } finally {
+        statusRequestInFlight.current = false;
       }
-    }, 3000);
+    }, 10000);
 
     return () => {
       if (pollingRef.current) clearInterval(pollingRef.current);
     };
-  }, [paymentId, isApproved]);
+  }, [isOpen, paymentId, isApproved]);
 
   if (!isOpen) return null;
 

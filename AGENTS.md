@@ -147,6 +147,7 @@ Como o evento receberá **milhares de pessoas** com alta demanda simultânea, ha
    - Usuários comuns (clientes) **NUNCA** visualizam este botão em seu `/perfil`; a tela vazia exibe unicamente o link de conversão para compra no 1º Lote.
    - A rota backend [`/api/tickets/issue`](file:///src/app/api/tickets/issue/route.ts) é blindada com `verifyAdminRequest(req)` exigindo Bearer ID Token com privilégio administrativo, rejeitando qualquer tentativa não autorizada com status 401/403.
 9. **Checkout com Cartão de Crédito Transparente & Parcelamento com Repasse de Taxas (Até 12x):**
+   - A consulta de status do PIX ocorre a cada 10 segundos somente com o checkout aberto e a aba visível; consultas sobrepostas são evitadas para reduzir carga no Firestore e Mercado Pago em picos de acesso.
    - **Formas de Pagamento no Checkout:** PIX Instantâneo (à vista) e Cartão de Crédito (1x até 12x).
    - **Repasse Oficial de Juros:** As taxas de parcelamento do cartão são calculadas pelo Mercado Pago e repassadas ao comprador na fatura, recebendo o organizador o valor líquido integral do lote.
    - **Tokenização Segura PCI-DSS:** Utilização do `@mercadopago/sdk-react` (`CardPayment` Brick) e inicialização segura via `initMercadoPago` no `CardPaymentForm.tsx`, impedindo exposição de dados sensíveis de cartão ao código da aplicação.
@@ -186,7 +187,7 @@ Como o evento receberá **milhares de pessoas** com alta demanda simultânea, ha
 ## 6. Stack Tecnológica e Habilidades (Skills) Vinculadas
 
 - **Frontend & Backend:** Next.js `16.4.6` (App Router), React, TypeScript. `next` e `eslint-config-next` são mantidos na mesma versão exata para receber as correções de segurança da linha 16.4. `serverExternalPackages: ["firebase-admin", "@google-cloud/firestore"]` configurado no `next.config.ts` para suporte nativo ao Firebase Admin SDK no Turbopack. `sharp` é dependência direta usada apenas no backend para gerar os PNGs de logos e QR Code do e-mail; `outputFileTracingIncludes` inclui os arquivos de marca nas rotas `/api/**` da Vercel.
-- **Overrides de segurança transitiva:** `@grpc/grpc-js` `1.14.6` e `cross-spawn` `7.1.0` evitam versões com alertas altos/críticos identificados pelo `npm audit` em 01/12/2026. O lockfile deve acompanhar esses overrides.
+- **Overrides de segurança transitiva:** `@grpc/grpc-js` `1.14.6`, `cross-spawn` `7.1.0` e `websocket-driver` `0.8.3` evitam versões com alertas altos/críticos identificados pelo `npm audit`. O lockfile deve acompanhar esses overrides.
 - **Estilização & Componentes:** Tailwind CSS, Radix UI / Shadcn UI, Lucide Icons, animações fluidas e micro-interações. Componentes dedicados com identidade Dark & Gold: `@/components/ui/DatePicker.tsx`, `@/components/ui/Checkbox.tsx`.
 - **Banco de Dados & Autenticação:** Firebase Cloud Firestore + Firebase Authentication (preparado para migração em lote da base existente).
 - **Gateway de Pagamento:** Mercado Pago (SDK Oficial Node/JS, Checkout Transparente e Webhooks).
