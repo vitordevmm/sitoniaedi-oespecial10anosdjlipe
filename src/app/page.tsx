@@ -605,7 +605,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#c9a227] flex-shrink-0" />
-                  <span>Vista privilegiada e pufe ou sofá</span>
+                  <span>Vista privilegiada e 1 puf</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#c9a227] flex-shrink-0" />
