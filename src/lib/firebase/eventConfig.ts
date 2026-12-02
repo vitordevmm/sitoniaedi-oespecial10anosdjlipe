@@ -23,7 +23,16 @@ export async function getEventConfigFromDb(options?: { fallbackOnError?: boolean
       ingressos: {
         totalAvailable: Number(data.ingressos?.totalAvailable) || DEFAULT_EVENT_CONFIG.ingressos.totalAvailable,
       },
-      lotes: Array.isArray(data.lotes) && data.lotes.length > 0 ? data.lotes : DEFAULT_EVENT_CONFIG.lotes,
+      lotes: Array.isArray(data.lotes) && data.lotes.length > 0
+        ? data.lotes.map((lot) => ({
+            ...lot,
+            sectorName: lot.sector === "lounge_rosa" && lot.sectorName === "Lounge Rosa (12 Carros)"
+              ? "Lounge Rosa (10 Carros)"
+              : lot.sector === "lounge_azul" && lot.sectorName === "Lounge Azul (12 Carros)"
+                ? "Lounge Azul (10 Carros)"
+                : lot.sectorName,
+          }))
+        : DEFAULT_EVENT_CONFIG.lotes,
       idade: {
         minAgeUnaccompanied: Number(data.idade?.minAgeUnaccompanied) || DEFAULT_EVENT_CONFIG.idade.minAgeUnaccompanied,
       },

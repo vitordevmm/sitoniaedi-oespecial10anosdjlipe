@@ -232,7 +232,7 @@ export function generatePendingPixEmailHtml(data: PendingPixEmailData): string {
               ${emailProducerLogos(process.env.NEXT_PUBLIC_APP_URL || "https://sintoniaedicaoespecial.online", useCidBrand)}
               <p style="margin: 0 0 10px 0; font-size: 11px; color: #a8b2c3;">
                 Precisa de ajuda com seu pagamento? Atendimento direto no WhatsApp: 
-                <a href="https://wa.me/553491535921?text=Ol%C3%A1%2C%20iniciei%20minha%20compra%20e%20preciso%20de%20ajuda%20com%20meu%20ingresso%20da%20Sintonia" target="_blank" style="color: #c9a227; text-decoration: underline; font-weight: 700;">+55 (34) 9153-5921</a>
+                <a href="https://wa.me/553491535921?text=Ol%C3%A1%2C%20iniciei%20minha%20compra%20e%20preciso%20de%20ajuda%20com%20meu%20ingresso%20da%20Sintonia" target="_blank" style="color: #c9a227; text-decoration: underline; font-weight: 700;">+55 (34) 99153-5921</a>
               </p>
               <p style="margin: 0; font-size: 10px; color: #a8b2c3;">
                 Realização: GHVE Eventos & RL Produções • Capitu, Tupaciguara - MG

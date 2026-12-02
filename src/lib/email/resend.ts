@@ -87,7 +87,7 @@ ORIENTAÇÕES DE PORTARIA:
 - O QR Code é de uso único na catraca. Não compartilhe com terceiros.
 - Abertura dos portões prevista para as 22h.
 
-Dúvidas ou atendimento oficial no WhatsApp: +55 (34) 9153-5921
+Dúvidas ou atendimento oficial no WhatsApp: +55 (34) 99153-5921
 Realização: GHVE Eventos & RL Produções
 `;
 }
@@ -123,7 +123,7 @@ ${paymentUrl}
 
 Atenção: Os lotes possuem alta procura e viradas de preço. Conclua seu pagamento em até ${params.expiresInMinutes || 15} minutos para garantir sua vaga.
 
-Dúvidas? Atendimento oficial via WhatsApp: +55 (34) 9153-5921
+Dúvidas? Atendimento oficial via WhatsApp: +55 (34) 99153-5921
 Realização: GHVE Eventos & RL Produções • Capitu, Tupaciguara - MG
 `;
 }

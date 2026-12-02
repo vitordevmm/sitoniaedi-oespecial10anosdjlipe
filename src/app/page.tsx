@@ -142,7 +142,7 @@ export default function Home() {
     {
       question: "Como funciona a contratação dos Lounges (Rosa e Azul) e Camarotes no Palco?",
       answer:
-        "Esses setores são exclusivos e possuem número restrito de vagas (12 vagas no Lounge Rosa, 12 vagas no Lounge Azul e apenas 4 camarotes montados no palco). As reservas e condições para grupos são tratadas diretamente com a equipe de produção oficial da GHVE Eventos e RL Produções.",
+        "Esses setores são exclusivos e possuem número restrito de vagas (10 vagas no Lounge Rosa, 10 vagas no Lounge Azul e apenas 4 camarotes montados no palco). As reservas e condições para grupos são tratadas diretamente com a equipe de produção oficial da GHVE Eventos e RL Produções.",
     },
   ];
 
@@ -475,7 +475,7 @@ export default function Home() {
             <div className="rounded-2xl bg-[#101116] border border-[#0b1930] p-5 sm:p-6 lg:p-5 xl:p-6 flex flex-col h-full hover:border-pink-500/40 transition-all duration-300 hover:-translate-y-1">
               <div className="flex justify-between items-center gap-2 min-h-7 mb-4">
                 <span className="text-[11px] xl:text-xs font-semibold uppercase tracking-wider px-2.5 xl:px-3 py-1 rounded bg-[#0b1930] text-pink-400 border border-pink-500/30 whitespace-nowrap">
-                  12 Vagas
+                  10 Vagas
                 </span>
                 <span className="text-xs text-[#a8b2c3] flex items-center gap-1 whitespace-nowrap">
                   <Car className="w-3.5 h-3.5 text-pink-400 flex-shrink-0" /> Ala Esquerda
@@ -497,7 +497,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                  <span>Vista privilegiada e 1 pufe ou sofá</span>
+                  <span>Vista privilegiada e 1 puf</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-pink-400 flex-shrink-0" />
@@ -529,7 +529,7 @@ export default function Home() {
             <div className="rounded-2xl bg-[#101116] border border-[#0b1930] p-5 sm:p-6 lg:p-5 xl:p-6 flex flex-col h-full hover:border-sky-500/40 transition-all duration-300 hover:-translate-y-1">
               <div className="flex justify-between items-center gap-2 min-h-7 mb-4">
                 <span className="text-[11px] xl:text-xs font-semibold uppercase tracking-wider px-2.5 xl:px-3 py-1 rounded bg-[#0b1930] text-sky-400 border border-sky-500/30 whitespace-nowrap">
-                  12 Vagas
+                  10 Vagas
                 </span>
                 <span className="text-xs text-[#a8b2c3] flex items-center gap-1 whitespace-nowrap">
                   <Car className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" /> Ala Direita
@@ -551,7 +551,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-sky-400 flex-shrink-0" />
-                  <span>Vista privilegiada e 1 pufe ou sofá</span>
+                  <span>Vista privilegiada e 1 puf</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-sky-400 flex-shrink-0" />
@@ -645,7 +645,7 @@ export default function Home() {
                   Central de Atendimento & Reservas no WhatsApp
                 </p>
                 <p className="text-xs text-[#a8b2c3] mt-0.5">
-                  Dúvidas sobre setores, ingressos ou reservas para grupos? Fale diretamente com a produção no <strong className="text-[#f5e6b8]">+55 (34) 9153-5921</strong>.
+                  Dúvidas sobre setores, ingressos ou reservas para grupos? Fale diretamente com a produção no <strong className="text-[#f5e6b8]">+55 (34) 99153-5921</strong>.
                 </p>
               </div>
             </div>

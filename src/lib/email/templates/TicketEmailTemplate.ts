@@ -263,7 +263,7 @@ export async function generateTicketEmailHtml(data: TicketEmailData): Promise<st
               <p style="margin: 0 0 12px 0; font-size: 11px; color: #a8b2c3;">Realização & Produção Oficial: GHVE Eventos & RL Produções</p>
               <p style="margin: 0; font-size: 11px; color: #a8b2c3;">
                 Dúvidas ou atendimento oficial? Chame nosso suporte no WhatsApp: 
-                <a href="https://wa.me/553491535921" target="_blank" style="color: #c9a227; text-decoration: underline; font-weight: 700;">+55 (34) 9153-5921</a>
+                <a href="https://wa.me/553491535921" target="_blank" style="color: #c9a227; text-decoration: underline; font-weight: 700;">+55 (34) 99153-5921</a>
               </p>
             </td>
           </tr>

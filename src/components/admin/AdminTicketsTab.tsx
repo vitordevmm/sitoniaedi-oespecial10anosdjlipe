@@ -140,8 +140,8 @@ export function AdminTicketsTab({
   const sectorOptions: DropdownOption[] = [
     { value: "all", label: "Todos os Setores", icon: <Layers className="w-3.5 h-3.5 text-[#c9a227]" /> },
     { value: "pista", label: "Pista Geral & Bar Central", icon: <Music2 className="w-3.5 h-3.5 text-[#f5e6b8]" /> },
-    { value: "lounge_rosa", label: "Lounge Rosa (12 Vagas)", icon: <Car className="w-3.5 h-3.5 text-pink-400" />, badge: "Rosa", badgeColor: "bg-pink-500/20 text-pink-300 border border-pink-500/40" },
-    { value: "lounge_azul", label: "Lounge Azul (12 Vagas)", icon: <Car className="w-3.5 h-3.5 text-blue-400" />, badge: "Azul", badgeColor: "bg-blue-500/20 text-blue-300 border border-blue-500/40" },
+    { value: "lounge_rosa", label: "Lounge Rosa (10 Vagas)", icon: <Car className="w-3.5 h-3.5 text-pink-400" />, badge: "Rosa", badgeColor: "bg-pink-500/20 text-pink-300 border border-pink-500/40" },
+    { value: "lounge_azul", label: "Lounge Azul (10 Vagas)", icon: <Car className="w-3.5 h-3.5 text-blue-400" />, badge: "Azul", badgeColor: "bg-blue-500/20 text-blue-300 border border-blue-500/40" },
     { value: "camarote", label: "Camarote no Palco", icon: <Crown className="w-3.5 h-3.5 text-[#c9a227]" />, badge: "VIP", badgeColor: "bg-[#c9a227]/20 text-[#f5e6b8] border border-[#c9a227]/40" },
   ];
 

@@ -256,7 +256,7 @@ export function TermsModal({ isOpen, onClose, initialTab = "geral" }: TermsModal
                 <p>
                   Os valores oficiais de comercialização de cada Lounge, bem como o número oficial de pulseiras de acesso individual vinculadas ao veículo 
                   (para o titular e seus acompanhantes), serão <strong className="text-[#f6f8fc]">definidos e confirmados previamente com a organização oficial</strong>. 
-                  A quantidade de vagas por ala é rigorosamente restrita (12 vagas no Lounge Rosa e 12 vagas no Lounge Azul), sendo a vaga confirmada apenas mediante quitação.
+                  A quantidade de vagas por ala é rigorosamente restrita (10 vagas no Lounge Rosa e 10 vagas no Lounge Azul), sendo a vaga confirmada apenas mediante quitação.
                 </p>
               </div>
 
