@@ -384,21 +384,21 @@ export default function Home() {
           </div>
 
           {/* Lotes Grid (4 Setores Oficiais) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch pt-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-4 xl:gap-6 items-stretch pt-3">
             {/* CARD 1: PISTA (FAVORITO DO PÚBLICO) */}
-            <div className="rounded-2xl bg-[#101116] border-2 border-[#c9a227] p-6 flex flex-col h-full relative shadow-[0_0_35px_rgba(201,162,39,0.2)] hover:-translate-y-1 transition-all duration-300">
+            <div className="rounded-2xl bg-[#101116] border-2 border-[#c9a227] p-5 sm:p-6 lg:p-5 xl:p-6 flex flex-col h-full relative shadow-[0_0_35px_rgba(201,162,39,0.2)] hover:-translate-y-1 transition-all duration-300">
               <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-[#c9a227] to-[#f5e6b8] text-[#07090d] shadow-md whitespace-nowrap">
                 Favorito do Público
               </div>
-              <div className="flex justify-between items-center h-7 mb-4">
-                <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded bg-[#0b1930] text-[#f5e6b8] border border-[#c9a227]/30">
+              <div className="flex justify-between items-center gap-2 min-h-7 mb-4">
+                <span className="text-[11px] xl:text-xs font-semibold uppercase tracking-wider px-2.5 xl:px-3 py-1 rounded bg-[#0b1930] text-[#f5e6b8] border border-[#c9a227]/30 whitespace-nowrap">
                   {activePistaLot?.name ?? (configError ? "Lote indisponível" : <span className="inline-block h-3 w-20 rounded bg-[#c9a227]/20 animate-pulse" aria-label="Carregando lote" />)}
                 </span>
-                <span className="text-xs text-[#a8b2c3] flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 text-[#c9a227]" /> Arena Principal
+                <span className="text-xs text-[#a8b2c3] flex items-center gap-1 whitespace-nowrap">
+                  <Users className="w-3.5 h-3.5 text-[#c9a227] flex-shrink-0" /> Arena Principal
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] flex items-center">Pista</h3>
+              <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] lg:min-h-[44px] xl:min-h-[28px] flex items-center">Pista</h3>
               <p className="text-xs text-[#a8b2c3] mb-6 min-h-[52px] leading-relaxed">
                 Acesso à arena principal com visão frontal de todo o show e atendimento direto no mega Bar Central.
               </p>
@@ -472,16 +472,16 @@ export default function Home() {
             </div>
 
             {/* CARD 2: LOUNGE ROSA (ALA ESQUERDA) */}
-            <div className="rounded-2xl bg-[#101116] border border-[#0b1930] p-6 flex flex-col h-full hover:border-pink-500/40 transition-all duration-300 hover:-translate-y-1">
-              <div className="flex justify-between items-center h-7 mb-4">
-                <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded bg-[#0b1930] text-pink-400 border border-pink-500/30">
+            <div className="rounded-2xl bg-[#101116] border border-[#0b1930] p-5 sm:p-6 lg:p-5 xl:p-6 flex flex-col h-full hover:border-pink-500/40 transition-all duration-300 hover:-translate-y-1">
+              <div className="flex justify-between items-center gap-2 min-h-7 mb-4">
+                <span className="text-[11px] xl:text-xs font-semibold uppercase tracking-wider px-2.5 xl:px-3 py-1 rounded bg-[#0b1930] text-pink-400 border border-pink-500/30 whitespace-nowrap">
                   12 Vagas
                 </span>
-                <span className="text-xs text-[#a8b2c3] flex items-center gap-1">
-                  <Car className="w-3.5 h-3.5 text-pink-400" /> Ala Esquerda
+                <span className="text-xs text-[#a8b2c3] flex items-center gap-1 whitespace-nowrap">
+                  <Car className="w-3.5 h-3.5 text-pink-400 flex-shrink-0" /> Ala Esquerda
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] flex items-center">Lounge Rosa</h3>
+              <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] lg:min-h-[44px] xl:min-h-[28px] flex items-center">Lounge Rosa</h3>
               <p className="text-xs text-[#a8b2c3] mb-6 min-h-[52px] leading-relaxed">
                 Área privativa para até 10 pessoas maiores de 18 anos, com vista privilegiada e espaço para o carro.
               </p>
@@ -526,16 +526,16 @@ export default function Home() {
             </div>
 
             {/* CARD 3: LOUNGE AZUL (ALA DIREITA) */}
-            <div className="rounded-2xl bg-[#101116] border border-[#0b1930] p-6 flex flex-col h-full hover:border-sky-500/40 transition-all duration-300 hover:-translate-y-1">
-              <div className="flex justify-between items-center h-7 mb-4">
-                <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded bg-[#0b1930] text-sky-400 border border-sky-500/30">
+            <div className="rounded-2xl bg-[#101116] border border-[#0b1930] p-5 sm:p-6 lg:p-5 xl:p-6 flex flex-col h-full hover:border-sky-500/40 transition-all duration-300 hover:-translate-y-1">
+              <div className="flex justify-between items-center gap-2 min-h-7 mb-4">
+                <span className="text-[11px] xl:text-xs font-semibold uppercase tracking-wider px-2.5 xl:px-3 py-1 rounded bg-[#0b1930] text-sky-400 border border-sky-500/30 whitespace-nowrap">
                   12 Vagas
                 </span>
-                <span className="text-xs text-[#a8b2c3] flex items-center gap-1">
-                  <Car className="w-3.5 h-3.5 text-sky-400" /> Ala Direita
+                <span className="text-xs text-[#a8b2c3] flex items-center gap-1 whitespace-nowrap">
+                  <Car className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" /> Ala Direita
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] flex items-center">Lounge Azul</h3>
+              <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] lg:min-h-[44px] xl:min-h-[28px] flex items-center">Lounge Azul</h3>
               <p className="text-xs text-[#a8b2c3] mb-6 min-h-[52px] leading-relaxed">
                 Área privativa para até 10 pessoas maiores de 18 anos, com vista privilegiada e espaço para o carro.
               </p>
@@ -579,17 +579,21 @@ export default function Home() {
               </div>
             </div>
 
-            {/* CARD 4: CAMAROTE NO PALCO (WHATSAPP) */}
-            <div className="rounded-2xl bg-[#101116] border border-[#0b1930] p-6 flex flex-col h-full hover:border-[#c9a227]/40 transition-all duration-300 hover:-translate-y-1">
-              <div className="flex justify-between items-center h-7 mb-4">
-                <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded bg-[#0b1930] text-[#f5e6b8] border border-[#c9a227]/30">
+            {/* CARD 4: CAMAROTE PALCO - OPEN BAR (WHATSAPP) */}
+            <div className="rounded-2xl bg-[#101116] border border-[#0b1930] p-5 sm:p-6 lg:p-5 xl:p-6 flex flex-col h-full hover:border-[#c9a227]/40 transition-all duration-300 hover:-translate-y-1">
+              <div className="flex justify-between items-center gap-2 min-h-7 mb-4 flex-wrap">
+                <span className="text-[11px] xl:text-xs font-semibold uppercase tracking-wider px-2.5 xl:px-3 py-1 rounded bg-[#0b1930] text-[#f5e6b8] border border-[#c9a227]/30 whitespace-nowrap">
                   Apenas 4 Unidades
                 </span>
-                <span className="text-xs text-[#a8b2c3] flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#c9a227]" /> No Palco
+                <span className="text-xs text-[#a8b2c3] flex items-center gap-1 whitespace-nowrap">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#c9a227] flex-shrink-0" /> No Palco
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] flex items-center">Camarote no Palco</h3>
+              <h3 className="text-[17px] sm:text-xl md:text-lg lg:text-base xl:text-[17px] 2xl:text-lg tracking-tight leading-tight font-bold text-[#f6f8fc] mb-2 min-h-[28px] lg:min-h-[44px] xl:min-h-[28px] flex items-center">
+                <span>
+                  Camarote Palco - <span className="whitespace-nowrap">Open Bar</span>
+                </span>
+              </h3>
               <p className="text-xs text-[#a8b2c3] mb-6 min-h-[52px] leading-relaxed">
                 Área privativa em cima do palco para 10 pessoas maiores de 18 anos, com vista privilegiada.
               </p>
@@ -607,10 +611,6 @@ export default function Home() {
                   <Check className="w-4 h-4 text-[#c9a227] flex-shrink-0" />
                   <span>Atendimento dedicado por garçons</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#c9a227] flex-shrink-0" />
-                  <span>Open bar</span>
-                </div>
               </div>
 
               <div className="mt-auto">
@@ -622,7 +622,7 @@ export default function Home() {
                   <p className="text-[11px] text-[#a8b2c3] mt-1 leading-none">Atendimento direto com a produção</p>
                 </div>
                 <a
-                  href="https://wa.me/553491535921?text=Ol%C3%A1%21%20Vim%20pelo%20site%20oficial%20da%20Sintonia%20Edi%C3%A7%C3%A3o%20Especial%2010%20Anos%20DJ%20Lipe%20e%20gostaria%20de%20consultar%20informa%C3%A7%C3%B5es%20e%20valores%20para%20o%20Camarote%20no%20Palco."
+                  href="https://wa.me/553491535921?text=Ol%C3%A1%21%20Vim%20pelo%20site%20oficial%20da%20Sintonia%20Edi%C3%A7%C3%A3o%20Especial%2010%20Anos%20DJ%20Lipe%20e%20gostaria%20de%20consultar%20informa%C3%A7%C3%B5es%20e%20valores%20para%20o%20Camarote%20Palco%20-%20Open%20Bar."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="h-12 w-full px-4 rounded-xl text-sm font-bold text-[#f6f8fc] bg-[#0b1930] hover:bg-[#25D366] hover:text-[#07090d] transition-all flex items-center justify-center gap-2 border border-[#25D366]/40 hover:border-[#25D366] group"
