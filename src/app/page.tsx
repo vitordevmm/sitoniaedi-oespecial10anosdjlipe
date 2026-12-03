@@ -483,7 +483,7 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] lg:min-h-[44px] xl:min-h-[28px] flex items-center">Lounge Rosa</h3>
               <p className="text-xs text-[#a8b2c3] mb-6 min-h-[52px] leading-relaxed">
-                Área privativa para até 10 pessoas maiores de 18 anos, com vista privilegiada e espaço para o carro.
+                Área privativa para até 10 pessoas, com vista privilegiada e espaço para o carro.
               </p>
 
               <div className="space-y-2.5 mb-6 flex-1 text-xs text-[#a8b2c3]">
@@ -537,7 +537,7 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold text-[#f6f8fc] mb-2 min-h-[28px] lg:min-h-[44px] xl:min-h-[28px] flex items-center">Lounge Azul</h3>
               <p className="text-xs text-[#a8b2c3] mb-6 min-h-[52px] leading-relaxed">
-                Área privativa para até 10 pessoas maiores de 18 anos, com vista privilegiada e espaço para o carro.
+                Área privativa para até 10 pessoas, com vista privilegiada e espaço para o carro.
               </p>
 
               <div className="space-y-2.5 mb-6 flex-1 text-xs text-[#a8b2c3]">
