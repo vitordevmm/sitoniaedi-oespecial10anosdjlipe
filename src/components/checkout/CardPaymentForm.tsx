@@ -12,6 +12,8 @@ interface CardPaymentFormProps {
   userId: string;
   sector?: string;
   couponCode?: string;
+  recipientCpfs: string[];
+  getIdToken: () => Promise<string>;
   onSuccess: (ticketId?: string) => void;
   onProcessingChange?: (processing: boolean) => void;
   onSwitchToPix?: () => void;
@@ -25,6 +27,8 @@ export function CardPaymentForm({
   userId,
   sector = "pista",
   couponCode,
+  recipientCpfs,
+  getIdToken,
   onSuccess,
   onProcessingChange,
   onSwitchToPix,
@@ -157,13 +161,20 @@ export function CardPaymentForm({
 
   const handleSubmit = async (cardFormData: any) => {
     setCardError(null);
+    const cleanRecipients = recipientCpfs.map((cpf) => cpf.replace(/\D/g, ""));
+    if (cleanRecipients.some((cpf) => cpf.length !== 11) || new Set([cleanCpf, ...cleanRecipients]).size !== cleanRecipients.length + 1) {
+      const message = "Informe CPFs válidos e diferentes para cada titular.";
+      setCardError(message);
+      throw new Error(message);
+    }
     setSubmitting(true);
     if (onProcessingChange) onProcessingChange(true);
 
     try {
+      const idToken = await getIdToken();
       const res = await fetch("/api/checkout/card", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
         body: JSON.stringify({
           token: cardFormData.token,
           issuer_id: cardFormData.issuer_id,
@@ -175,6 +186,7 @@ export function CardPaymentForm({
           userCpf: cleanCpf,
           sector,
           couponCode: couponCode || undefined,
+          recipientCpfs: cleanRecipients,
         }),
       });
 
@@ -186,8 +198,11 @@ export function CardPaymentForm({
         throw new Error(errorMsg);
       }
 
-      // Pagamento Aprovado com sucesso!
-      onSuccess(data.ticketId);
+      if (data.status === "approved" && data.ticketId) {
+        onSuccess(data.ticketId);
+      } else {
+        setCardError(data.message || "Pagamento recebido e em análise. O ingresso aparecerá na conta após a aprovação.");
+      }
     } catch (err: any) {
       console.error("[CardPaymentForm] Erro ao submeter pagamento:", err);
       const msg = err.message || "Erro inesperado ao processar o cartão.";

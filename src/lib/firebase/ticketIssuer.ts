@@ -268,6 +268,7 @@ export async function issueTicketForPayment({
 async function issueGroupTickets(paymentId: string, order: FirebaseFirestore.DocumentData, providedPayment?: any): Promise<Ticket | null> {
   const db = await getAdminDb();
   const owners = order.ticketOwners as TicketOwner[];
+  const paymentMethod = order.paymentMethod === "credit_card" ? "credit_card" : "pix";
   if (owners.length < 2 || owners.length > 10 || new Set(owners.map((o) => o.userCpf)).size !== owners.length) return null;
   const payment = providedPayment || await getPaymentClient().get({ id: paymentId });
   if (payment.status !== "approved" || Math.round(Number(payment.transaction_amount) * 100) !== Math.round(Number(order.amount) * 100)) return null;
@@ -293,7 +294,7 @@ async function issueGroupTickets(paymentId: string, order: FirebaseFirestore.Doc
         id: ticketIds[index], ticketNumber: number, ticketNumberFormatted: `#${String(number).padStart(4, "0")}`,
         ...owner, sector: order.sector, sectorName: order.sectorName, lot: order.lot, lotName: order.lotName,
         price: Number(order.unitPrice), status: "approved", qrPayload: `${baseUrl}/validar/${ticketIds[index]}`,
-        purchaseDate: now, paymentId, paymentMethod: "pix",
+        purchaseDate: now, paymentId, paymentMethod,
         ...(order.couponCode ? { couponCode: order.couponCode, influencerName: order.influencerName,
           originalPrice: order.unitOriginalPrice, discountAmount: order.unitDiscountAmount } : {}),
       };
@@ -303,7 +304,7 @@ async function issueGroupTickets(paymentId: string, order: FirebaseFirestore.Doc
         userId: owner.userId, userName: owner.userName, userEmail: owner.userEmail, userCpf: owner.userCpf,
         sector: order.sector, lot: order.lot, originalPrice: order.unitOriginalPrice,
         finalPrice: order.unitPrice, discountAmount: order.unitDiscountAmount || 0,
-        paymentMethod: "pix", paymentId, purchasedAt: now, status: "approved", createdAt: new Date(),
+        paymentMethod, paymentId, purchasedAt: now, status: "approved", createdAt: new Date(),
       });
       return ticket;
     });

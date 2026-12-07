@@ -471,7 +471,21 @@ export function CheckoutModal({
             {/* FLUXO 1: CARTÃO DE CRÉDITO */}
             {selectedMethod === "card" ? (
               <div>
-                <p className="mb-3 text-xs text-[#a8b2c3]">No cartão, cada pagamento emite 1 ingresso para o titular da conta. Para comprar vários ingressos juntos, escolha PIX.</p>
+                <div className="rounded-2xl bg-[#0b1930]/60 border border-[#c9a227]/30 p-4 mb-5 space-y-3">
+                  <CustomDropdown id="card-ticket-quantity" ariaLabel="Quantidade de ingressos no cartão" label="Quantidade de ingressos no cartão"
+                    placement="top-end" value={String(recipientCpfs.length + 1)}
+                    onChange={(value) => setRecipientCpfs(Array.from({ length: Number(value) - 1 }, (_, i) => recipientCpfs[i] || ""))}
+                    options={Array.from({ length: Math.max(1, Math.min(10, maxPerPurchase)) }, (_, i) => ({ value: String(i + 1), label: `${i + 1} ingresso${i ? "s" : ""}` }))}
+                    className="w-full" buttonClassName="!bg-[#101116] !border-[#c9a227]/40" menuClassName="!bg-[#101116]" />
+                  <p className="text-xs text-[#a8b2c3]">O primeiro ingresso fica na sua conta. Cada ingresso adicional vai para a conta do CPF informado.</p>
+                  {recipientCpfs.map((cpf, i) => (
+                    <label key={i} className="block text-xs text-[#a8b2c3]">CPF do titular {i + 2}
+                      <input value={cpf} onChange={(e) => setRecipientCpfs(recipientCpfs.map((value, index) => index === i ? e.target.value : value))}
+                        inputMode="numeric" maxLength={14} placeholder="000.000.000-00"
+                        className="mt-1 w-full h-11 px-3 rounded-xl bg-[#101116] border border-[#c9a227]/40 text-[#f6f8fc]" />
+                    </label>
+                  ))}
+                </div>
                 {/* Card de Resumo para Cartão */}
                 <div className="rounded-2xl bg-[#0b1930]/60 border border-[#c9a227]/30 p-4 sm:p-5 mb-5">
                   <div className="flex justify-between items-start mb-2">
@@ -482,15 +496,15 @@ export function CheckoutModal({
                     <div className="text-right">
                       {discountAmount > 0 && (
                         <div className="text-xs text-[#a8b2c3] line-through font-semibold mb-0.5">
-                          R$ {price.toFixed(2).replace(".", ",")}
+                          R$ {(price * (recipientCpfs.length + 1)).toFixed(2).replace(".", ",")}
                         </div>
                       )}
                       <div className="text-xl sm:text-2xl font-extrabold text-[#f5e6b8] leading-none">
-                        R$ {effectivePrice.toFixed(2).replace(".", ",")}
+                        R$ {(effectivePrice * (recipientCpfs.length + 1)).toFixed(2).replace(".", ",")}
                       </div>
                       {discountAmount > 0 ? (
                         <span className="text-[10px] text-emerald-400 font-bold">
-                          Economia de R$ {discountAmount.toFixed(2).replace(".", ",")}
+                          Economia de R$ {(discountAmount * (recipientCpfs.length + 1)).toFixed(2).replace(".", ",")}
                         </span>
                       ) : (
                         <span className="text-[10px] text-[#a8b2c3]">em 1x sem acréscimo</span>
@@ -519,8 +533,10 @@ export function CheckoutModal({
                 {/* Formulário Oficial do Cartão */}
                 {user ? (
                   <CardPaymentForm
-                    key={`${effectivePrice}-${appliedCoupon?.code || "raw"}`}
-                    price={effectivePrice}
+                    key={`${effectivePrice}-${appliedCoupon?.code || "raw"}-${recipientCpfs.length}`}
+                    price={effectivePrice * (recipientCpfs.length + 1)}
+                    recipientCpfs={recipientCpfs}
+                    getIdToken={() => user.getIdToken()}
                     couponCode={appliedCoupon?.code}
                     userEmail={user.email || ""}
                     userName={profile?.nome || user.displayName || "Membro Oficial"}
