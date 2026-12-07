@@ -4,7 +4,7 @@ import { getAdminDb } from "@/lib/firebase/admin";
 import { sendPendingPaymentEmail } from "@/lib/email/resend";
 import { validateAndCalculateCoupon } from "@/lib/firebase/coupons";
 import { getAdminAuth } from "@/lib/firebase/admin";
-import { findTicketOwnerByCpf, type TicketOwner } from "@/lib/firebase/ticketOwners";
+import { findTicketOwnerByCpf, hasActiveTicket, type TicketOwner } from "@/lib/firebase/ticketOwners";
 import { getEventConfigFromDb } from "@/lib/firebase/eventConfig";
 import { pixRecipientsSchema } from "@/lib/validations/ticketOwnership";
 
@@ -46,11 +46,13 @@ export async function POST(req: NextRequest) {
     if (buyerCpf.length !== 11) return NextResponse.json({ error: "CPF do comprador inválido." }, { status: 400 });
     const owners: TicketOwner[] = [{ userId: decoded.uid, userEmail: String(decoded.email).toLowerCase(), userName: String(buyer.nome), userCpf: buyerCpf,
       userAge: buyer.idade, userBirthDate: buyer.dataNascimento }];
+    if (await hasActiveTicket(db, owners[0])) return NextResponse.json({ error: "Você já possui um ingresso." }, { status: 409 });
     for (const rawCpf of recipientCpfs) {
       const owner = await findTicketOwnerByCpf(db, rawCpf);
       if (!owner || owners.some((o) => o.userCpf === owner.userCpf)) {
         return NextResponse.json({ error: "Cada CPF adicional deve pertencer a uma conta diferente já cadastrada no site." }, { status: 400 });
       }
+      if (await hasActiveTicket(db, owner)) return NextResponse.json({ error: "Esta pessoa já possui um ingresso." }, { status: 409 });
       owners.push(owner);
     }
 

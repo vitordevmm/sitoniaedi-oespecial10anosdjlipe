@@ -32,6 +32,13 @@ interface CheckoutModalProps {
   maxPerPurchase?: number;
 }
 
+function formatCpf(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  return digits.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1-$2");
+}
+
+type RecipientCheck = { cpf: string; name?: string; error?: string; loading?: boolean };
+
 export function CheckoutModal({
   isOpen,
   onClose,
@@ -45,6 +52,7 @@ export function CheckoutModal({
 
   const [selectedMethod, setSelectedMethod] = useState<"pix" | "card">("pix");
   const [recipientCpfs, setRecipientCpfs] = useState<string[]>([]);
+  const [recipientChecks, setRecipientChecks] = useState<RecipientCheck[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -90,6 +98,7 @@ export function CheckoutModal({
       setError(null);
       setPaymentId(null);
       setRecipientCpfs([]);
+      setRecipientChecks([]);
       setQrCode(null);
       setQrCodeBase64(null);
       setSolidQrUrl(null);
@@ -100,6 +109,53 @@ export function CheckoutModal({
       if (pollingRef.current) clearInterval(pollingRef.current);
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !user) return;
+    const controller = new AbortController();
+    const cpfs = recipientCpfs.map((value) => value.replace(/\D/g, ""));
+    const ownCpf = String(profile?.cpf || "").replace(/\D/g, "");
+    setRecipientChecks(cpfs.map((cpf) => ({ cpf,
+      ...(cpf.length !== 11 ? { error: "Digite os 11 números do CPF." } :
+        cpf === ownCpf ? { error: "Seu CPF já recebe o primeiro ingresso." } :
+        cpfs.filter((value) => value === cpf).length > 1 ? { error: "Use um CPF diferente para cada ingresso." } : { loading: true }),
+    })));
+    const timer = setTimeout(async () => {
+      const token = await user.getIdToken().catch(() => null);
+      if (!token || controller.signal.aborted) return;
+      const checks = await Promise.all(cpfs.map(async (cpf) => {
+        if (cpf.length !== 11) return { cpf, error: "Digite os 11 números do CPF." };
+        if (cpf === ownCpf) return { cpf, error: "Seu CPF já recebe o primeiro ingresso." };
+        if (cpfs.filter((value) => value === cpf).length > 1) return { cpf, error: "Use um CPF diferente para cada ingresso." };
+        try {
+          const response = await fetch("/api/checkout/recipient", { method: "POST", signal: controller.signal,
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ cpf }) });
+          const data = await response.json();
+          return response.ok ? { cpf, name: String(data.name) } : { cpf, error: String(data.error || "CPF indisponível.") };
+        } catch { return { cpf, error: "Não foi possível validar o CPF. Tente novamente." }; }
+      }));
+      if (!controller.signal.aborted) setRecipientChecks(checks);
+    }, 500);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [isOpen, recipientCpfs, user, profile?.cpf]);
+
+  const recipientsValid = recipientCpfs.every((cpf, i) =>
+    recipientChecks[i]?.cpf === cpf.replace(/\D/g, "") && Boolean(recipientChecks[i]?.name));
+  const updateRecipientCpf = (index: number, value: string) =>
+    setRecipientCpfs((current) => current.map((cpf, i) => i === index ? formatCpf(value) : cpf));
+  const recipientInputs = recipientCpfs.map((cpf, i) => (
+    <label key={i} className="block text-xs text-[#a8b2c3]">CPF do titular {i + 2}
+      <input value={cpf} onChange={(event) => updateRecipientCpf(i, event.target.value)}
+        inputMode="numeric" maxLength={14} placeholder="000.000.000-00"
+        aria-invalid={Boolean(recipientChecks[i]?.error && cpf.replace(/\D/g, "").length === 11)}
+        className="mt-1 w-full h-11 px-3 rounded-xl bg-[#101116] border border-[#c9a227]/40 text-[#f6f8fc]" />
+      {recipientChecks[i]?.cpf === cpf.replace(/\D/g, "") && (
+        <span className={`block mt-1 ${recipientChecks[i].name ? "text-emerald-400" : recipientChecks[i].error && cpf.replace(/\D/g, "").length === 11 ? "text-red-300" : "text-[#a8b2c3]"}`} aria-live="polite">
+          {recipientChecks[i].name ? `Titular: ${recipientChecks[i].name}` : recipientChecks[i].loading ? "Verificando CPF..." : recipientChecks[i].error}
+        </span>
+      )}
+    </label>
+  ));
 
   // Função para aplicar cupom
   const applyCouponCode = async (rawCode?: string) => {
@@ -234,6 +290,7 @@ export function CheckoutModal({
       setError("Faça login para continuar com a compra.");
       return;
     }
+    if (!recipientsValid) { setError("Confirme o nome de todos os titulares antes de gerar o PIX."); return; }
     const cpfs = recipientCpfs.map((cpf) => cpf.replace(/\D/g, ""));
     if (cpfs.some((cpf) => cpf.length !== 11) || new Set([profile?.cpf?.replace(/\D/g, ""), ...cpfs]).size !== cpfs.length + 1) {
       setError("Informe um CPF diferente e válido para cada ingresso adicional.");
@@ -478,13 +535,7 @@ export function CheckoutModal({
                     options={Array.from({ length: Math.max(1, Math.min(10, maxPerPurchase)) }, (_, i) => ({ value: String(i + 1), label: `${i + 1} ingresso${i ? "s" : ""}` }))}
                     className="w-full" buttonClassName="!bg-[#101116] !border-[#c9a227]/40" menuClassName="!bg-[#101116]" />
                   <p className="text-xs text-[#a8b2c3]">O primeiro ingresso fica na sua conta. Cada ingresso adicional vai para a conta do CPF informado.</p>
-                  {recipientCpfs.map((cpf, i) => (
-                    <label key={i} className="block text-xs text-[#a8b2c3]">CPF do titular {i + 2}
-                      <input value={cpf} onChange={(e) => setRecipientCpfs(recipientCpfs.map((value, index) => index === i ? e.target.value : value))}
-                        inputMode="numeric" maxLength={14} placeholder="000.000.000-00"
-                        className="mt-1 w-full h-11 px-3 rounded-xl bg-[#101116] border border-[#c9a227]/40 text-[#f6f8fc]" />
-                    </label>
-                  ))}
+                  {recipientInputs}
                 </div>
                 {/* Card de Resumo para Cartão */}
                 <div className="rounded-2xl bg-[#0b1930]/60 border border-[#c9a227]/30 p-4 sm:p-5 mb-5">
@@ -531,7 +582,7 @@ export function CheckoutModal({
                 </div>
 
                 {/* Formulário Oficial do Cartão */}
-                {user ? (
+                {user && recipientsValid ? (
                   <CardPaymentForm
                     key={`${effectivePrice}-${appliedCoupon?.code || "raw"}-${recipientCpfs.length}`}
                     price={effectivePrice * (recipientCpfs.length + 1)}
@@ -548,7 +599,7 @@ export function CheckoutModal({
                   />
                 ) : (
                   <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 text-center">
-                    Faça login na sua conta para liberar o pagamento com cartão.
+                    {user ? "Confirme o nome de todos os titulares para liberar o cartão." : "Faça login na sua conta para liberar o pagamento com cartão."}
                   </div>
                 )}
               </div>
@@ -563,13 +614,7 @@ export function CheckoutModal({
                     options={Array.from({ length: Math.max(1, Math.min(10, maxPerPurchase)) }, (_, i) => ({ value: String(i + 1), label: `${i + 1} ingresso${i ? "s" : ""}` }))}
                     className="w-full" buttonClassName="!bg-[#101116] !border-[#c9a227]/40" menuClassName="!bg-[#101116]" />
                   <p className="text-xs text-[#a8b2c3]">O primeiro ingresso fica na sua conta. Cada ingresso adicional vai para a conta do CPF informado.</p>
-                  {recipientCpfs.map((cpf, i) => (
-                    <label key={i} className="block text-xs text-[#a8b2c3]">CPF do titular {i + 2}
-                      <input value={cpf} onChange={(e) => setRecipientCpfs(recipientCpfs.map((value, index) => index === i ? e.target.value : value))}
-                        inputMode="numeric" maxLength={14} placeholder="000.000.000-00"
-                        className="mt-1 w-full h-11 px-3 rounded-xl bg-[#101116] border border-[#c9a227]/40 text-[#f6f8fc]" />
-                    </label>
-                  ))}
+                  {recipientInputs}
                 </div>
                 {/* Card de Resumo */}
                 <div className="rounded-2xl bg-[#0b1930]/60 border border-[#c9a227]/30 p-5 mb-6">
@@ -643,7 +688,7 @@ export function CheckoutModal({
                 <button
                   type="button"
                   onClick={handleGeneratePix}
-                  disabled={loading}
+                  disabled={loading || !recipientsValid}
                   className="w-full h-13 px-6 rounded-xl font-extrabold text-sm text-[#07090d] bg-gradient-to-r from-[#c9a227] via-[#f5e6b8] to-[#c9a227] hover:opacity-95 shadow-[0_0_25px_rgba(201,162,39,0.35)] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {loading ? (

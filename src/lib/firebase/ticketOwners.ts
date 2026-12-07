@@ -14,6 +14,16 @@ export function cleanCpf(value: unknown): string {
   return typeof value === "string" ? value.replace(/\D/g, "") : "";
 }
 
+export async function hasActiveTicket(db: Firestore, owner: TicketOwner): Promise<boolean> {
+  const formatted = `${owner.userCpf.slice(0, 3)}.${owner.userCpf.slice(3, 6)}.${owner.userCpf.slice(6, 9)}-${owner.userCpf.slice(9)}`;
+  const [byUid, byCpf, byFormatted] = await Promise.all([
+    db.collection("ingressos").where("userId", "==", owner.userId).get(),
+    db.collection("ingressos").where("userCpf", "==", owner.userCpf).get(),
+    db.collection("ingressos").where("userCpf", "==", formatted).get(),
+  ]);
+  return [...byUid.docs, ...byCpf.docs, ...byFormatted.docs].some((doc) => doc.data().status !== "cancelled");
+}
+
 export async function findTicketOwnerByCpf(db: Firestore, cpfInput: unknown): Promise<TicketOwner | null> {
   const cpf = cleanCpf(cpfInput);
   if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return null;
