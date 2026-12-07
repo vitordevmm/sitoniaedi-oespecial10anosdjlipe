@@ -358,7 +358,7 @@ export function AdminSettingsTab({ initialConfig, loading, onSaveConfig }: Admin
                 onChange={(val) =>
                   setConfig({
                     ...config,
-                    ingressos: { totalAvailable: val },
+                    ingressos: { ...config.ingressos, totalAvailable: val },
                   })
                 }
                 containerClassName="bg-[#07090d] rounded-xl border-[#0b1930]"
@@ -366,6 +366,13 @@ export function AdminSettingsTab({ initialConfig, loading, onSaveConfig }: Admin
               <p className="text-[11px] text-[#a8b2c3]/60 mt-1.5">
                 * Quando a soma de ingressos vendidos atingir este número, a venda é pausada automaticamente.
               </p>
+            </div>
+            <div>
+              <label className="text-xs font-bold text-[#a8b2c3] block mb-2">Máximo de ingressos por compra PIX:</label>
+              <NumberInput value={config.ingressos.maxPerPurchase || 4} min={1} max={10} step={1} size="md"
+                onChange={(val) => setConfig({ ...config, ingressos: { ...config.ingressos, maxPerPurchase: val } })}
+                containerClassName="bg-[#07090d] rounded-xl border-[#0b1930]" />
+              <p className="text-[11px] text-[#a8b2c3]/60 mt-1.5">Inclui o ingresso do comprador. Cada ingresso adicional exige uma conta e CPF diferentes.</p>
             </div>
           </div>
         </div>

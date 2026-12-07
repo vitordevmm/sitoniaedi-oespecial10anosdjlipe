@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { getPaymentClient } from "@/lib/mercadopago/client";
 import { issueTicketForPayment } from "@/lib/firebase/ticketIssuer";
+import { getAdminAuth } from "@/lib/firebase/admin";
 
 export async function GET(req: NextRequest) {
   try {
@@ -10,9 +11,17 @@ export async function GET(req: NextRequest) {
     if (!paymentId) {
       return NextResponse.json({ error: "paymentId é obrigatório" }, { status: 400 });
     }
+    if (!/^\d{1,30}$/.test(paymentId)) return NextResponse.json({ error: "Pagamento inválido." }, { status: 400 });
+    const token = req.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
+    if (!token) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+    const actor = await (await getAdminAuth()).verifyIdToken(token).catch(() => null);
+    if (!actor) return NextResponse.json({ error: "Sessão inválida." }, { status: 401 });
 
     const db = await getAdminDb();
     const pedidoDoc = await db.collection("pedidos").doc(paymentId).get();
+    if (!pedidoDoc.exists || pedidoDoc.data()?.userId !== actor.uid) {
+      return NextResponse.json({ error: "Pagamento não encontrado." }, { status: 404 });
+    }
 
     if (pedidoDoc.exists) {
       const data = pedidoDoc.data();
@@ -36,9 +45,11 @@ export async function GET(req: NextRequest) {
           paymentData: mpPayment,
         });
 
+        const confirmedTicketId = issuedTicket?.id || (await db.collection("pedidos").doc(paymentId).get()).data()?.ticketId;
+
         return NextResponse.json({
-          status: "approved",
-          ticketId: issuedTicket?.id || pedidoDoc.data()?.ticketId || null,
+          status: confirmedTicketId ? "approved" : "pending",
+          ticketId: confirmedTicketId || null,
         });
       }
 

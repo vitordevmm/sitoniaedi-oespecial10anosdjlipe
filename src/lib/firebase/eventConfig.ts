@@ -22,6 +22,7 @@ export async function getEventConfigFromDb(options?: { fallbackOnError?: boolean
     return {
       ingressos: {
         totalAvailable: Number(data.ingressos?.totalAvailable) || DEFAULT_EVENT_CONFIG.ingressos.totalAvailable,
+        maxPerPurchase: Number(data.ingressos?.maxPerPurchase) || DEFAULT_EVENT_CONFIG.ingressos.maxPerPurchase,
       },
       lotes: Array.isArray(data.lotes) && data.lotes.length > 0
         ? data.lotes.map((lot) => ({

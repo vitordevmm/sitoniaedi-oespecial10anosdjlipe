@@ -2,12 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { Ticket } from "@/types/ticket";
 import { getActiveLotForSector } from "@/lib/firebase/eventConfig";
+import { getAdminAuth } from "@/lib/firebase/admin";
 
 export async function GET(req: NextRequest) {
   try {
+    const bearer = req.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
+    if (!bearer) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+    const actor = await (await getAdminAuth()).verifyIdToken(bearer).catch(() => null);
+    if (!actor) return NextResponse.json({ error: "Sessão inválida." }, { status: 401 });
     const searchParams = req.nextUrl.searchParams;
     const userId = searchParams.get("userId");
     const email = searchParams.get("email");
+    if (userId !== actor.uid || email?.toLowerCase() !== actor.email?.toLowerCase()) {
+      return NextResponse.json({ error: "Acesso negado." }, { status: 403 });
+    }
 
     if (!userId && !email) {
       return NextResponse.json(

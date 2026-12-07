@@ -5,6 +5,7 @@ import { getPaymentClient } from "@/lib/mercadopago/client";
 import { Ticket } from "@/types/ticket";
 import { getActiveLotForSector } from "@/lib/firebase/eventConfig";
 import { FieldValue } from "firebase-admin/firestore";
+import type { TicketOwner } from "@/lib/firebase/ticketOwners";
 
 export interface IssueTicketParams {
   paymentId: string;
@@ -26,6 +27,15 @@ export async function issueTicketForPayment({
   paymentData,
 }: IssueTicketParams): Promise<Ticket | null> {
   const db = await getAdminDb();
+
+  // Um pedido com vários titulares precisa ser emitido integralmente em uma transação.
+  // A metadata também impede emitir somente o ingresso do comprador se o webhook
+  // chegar antes de o pedido ser salvo no Firestore.
+  const groupOrder = await db.collection("pedidos").doc(String(paymentId)).get();
+  if (Array.isArray(groupOrder.data()?.ticketOwners)) {
+    return issueGroupTickets(paymentId, groupOrder.data()!, paymentData);
+  }
+  if (Number(paymentData?.metadata?.ticket_quantity || 1) > 1) return null;
 
   // 1. Idempotência preventiva: checa se já existe ingresso emitido para este paymentId
   const existingTicketSnap = await db
@@ -56,6 +66,7 @@ export async function issueTicketForPayment({
     console.log(`[Ticket Issuer] Pagamento ${paymentId} possui status '${data?.status}', ignorando emissão.`);
     return null;
   }
+  if (Number(data.metadata?.ticket_quantity || 1) > 1) return null;
 
   const metadata = data.metadata || {};
   let userId = metadata.user_id;
@@ -252,4 +263,67 @@ export async function issueTicketForPayment({
   }
 
   return finalTicket;
+}
+
+async function issueGroupTickets(paymentId: string, order: FirebaseFirestore.DocumentData, providedPayment?: any): Promise<Ticket | null> {
+  const db = await getAdminDb();
+  const owners = order.ticketOwners as TicketOwner[];
+  if (owners.length < 2 || owners.length > 10 || new Set(owners.map((o) => o.userCpf)).size !== owners.length) return null;
+  const payment = providedPayment || await getPaymentClient().get({ id: paymentId });
+  if (payment.status !== "approved" || Math.round(Number(payment.transaction_amount) * 100) !== Math.round(Number(order.amount) * 100)) return null;
+  const orderRef = db.collection("pedidos").doc(paymentId);
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://sintoniaedicaoespecial.online";
+  const now = new Date().toISOString();
+  const ticketIds = owners.map(() => `SINTONIA-10A-${crypto.randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase()}`);
+  const issued = await db.runTransaction(async (tx) => {
+    const currentOrder = await tx.get(orderRef);
+    if (currentOrder.data()?.ticketIds?.length === owners.length) return null;
+    if (!Array.isArray(currentOrder.data()?.ticketOwners) || currentOrder.data()?.ticketOwners.length !== owners.length) throw new Error("Pedido inconsistente.");
+    const ticketsSnap = await tx.get(db.collection("ingressos").select("ticketNumber", "status"));
+    const counterRef = db.collection("configuracoes").doc("contadores");
+    const counterSnap = await tx.get(counterRef);
+    const occupied = new Set(ticketsSnap.docs.filter((d) => d.data().status !== "cancelled").map((d) => Number(d.data().ticketNumber)).filter((n) => n > 0));
+    // Uma emissão individual pode ter reservado o contador antes de gravar seu ingresso.
+    // Avance além desse número para não duplicar sequências em pagamentos concorrentes.
+    let sequence = Math.max(1, Number(counterSnap.data()?.lastAssignedNumber || 0) + 1);
+    const tickets: Ticket[] = owners.map((owner, index) => {
+      while (occupied.has(sequence)) sequence++;
+      const number = sequence++;
+      const ticket: Ticket = {
+        id: ticketIds[index], ticketNumber: number, ticketNumberFormatted: `#${String(number).padStart(4, "0")}`,
+        ...owner, sector: order.sector, sectorName: order.sectorName, lot: order.lot, lotName: order.lotName,
+        price: Number(order.unitPrice), status: "approved", qrPayload: `${baseUrl}/validar/${ticketIds[index]}`,
+        purchaseDate: now, paymentId, paymentMethod: "pix",
+        ...(order.couponCode ? { couponCode: order.couponCode, influencerName: order.influencerName,
+          originalPrice: order.unitOriginalPrice, discountAmount: order.unitDiscountAmount } : {}),
+      };
+      tx.set(db.collection("ingressos").doc(ticket.id), { ...ticket, createdAt: new Date() });
+      if (order.couponCode) tx.set(db.collection("cupom_compras").doc(ticket.id), {
+        ticketId: ticket.id, couponCode: order.couponCode, influencerName: order.influencerName || "",
+        userId: owner.userId, userName: owner.userName, userEmail: owner.userEmail, userCpf: owner.userCpf,
+        sector: order.sector, lot: order.lot, originalPrice: order.unitOriginalPrice,
+        finalPrice: order.unitPrice, discountAmount: order.unitDiscountAmount || 0,
+        paymentMethod: "pix", paymentId, purchasedAt: now, status: "approved", createdAt: new Date(),
+      });
+      return ticket;
+    });
+    tx.set(counterRef, { ticketSequence: Math.max(Number(counterSnap.data()?.ticketSequence || 0), sequence - 1), lastAssignedNumber: sequence - 1, updatedAt: new Date() }, { merge: true });
+    tx.set(orderRef, { status: "approved", ticketId: ticketIds[0], ticketIds, approvedAt: new Date(), updatedAt: new Date() }, { merge: true });
+    if (order.couponCode) {
+      tx.set(db.collection("cupons").doc(order.couponCode), {
+        soldCount: FieldValue.increment(owners.length), totalRevenue: FieldValue.increment(Number(order.amount)),
+        totalDiscountGiven: FieldValue.increment(Number(order.unitDiscountAmount || 0) * owners.length), updatedAt: new Date(),
+      }, { merge: true });
+      tx.set(db.collection("cupom_aplicacoes").doc(`${order.couponCode}_${order.userId}`),
+        { status: "purchased", ticketIds, lastPaymentId: paymentId, purchasedAt: now, updatedAt: new Date() }, { merge: true });
+    }
+    return tickets;
+  });
+  if (!issued) return null;
+  await Promise.allSettled(issued.map((ticket) => sendTicketIssuedEmail({
+    userEmail: ticket.userEmail, userName: ticket.userName, userCpf: ticket.userCpf,
+    ticketId: ticket.id, sectorName: ticket.sectorName, lotName: ticket.lotName,
+    price: ticket.price, qrPayload: ticket.qrPayload,
+  })));
+  return issued[0];
 }

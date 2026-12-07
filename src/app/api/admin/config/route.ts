@@ -46,6 +46,7 @@ export async function POST(req: NextRequest) {
     const updatedConfig: EventConfig = {
       ingressos: {
         totalAvailable: Number(ingressos.totalAvailable) || DEFAULT_EVENT_CONFIG.ingressos.totalAvailable,
+        maxPerPurchase: Math.max(1, Math.min(10, Math.floor(Number(ingressos.maxPerPurchase) || DEFAULT_EVENT_CONFIG.ingressos.maxPerPurchase))),
       },
       lotes: Array.isArray(lotes) ? lotes : DEFAULT_EVENT_CONFIG.lotes,
       idade: {

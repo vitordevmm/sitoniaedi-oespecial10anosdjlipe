@@ -89,10 +89,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const fetchTickets = useCallback(async (firebaseUser: User): Promise<Ticket[]> => {
     try {
       setTicketsLoading(true);
+      const idToken = await firebaseUser.getIdToken();
       const res = await fetch(
         `/api/tickets/my?userId=${encodeURIComponent(firebaseUser.uid)}&email=${encodeURIComponent(
           firebaseUser.email || ""
-        )}`
+        )}`,
+        { headers: { Authorization: `Bearer ${idToken}` }, cache: "no-store" }
       );
       if (!res.ok) {
         throw new Error("Falha ao carregar ingressos");

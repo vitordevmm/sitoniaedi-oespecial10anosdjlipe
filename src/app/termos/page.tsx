@@ -140,6 +140,10 @@ export default function TermosPage() {
                 </h2>
                 <p>
                   Todos os ingressos comercializados nesta plataforma são emitidos de forma nominal, vinculados ao CPF e ao cadastro do titular. 
+                  É possível comprar ingressos para outras pessoas cadastradas: cada CPF recebe seu próprio ingresso na respectiva conta após a aprovação do pagamento.
+                  O titular pode transferir um ingresso ativo para outra conta cadastrada informando o CPF do novo titular e confirmando a operação.
+                  Após a transferência, o ingresso deixa de aparecer na conta anterior. A transferência não pode ser desfeita pelo antigo titular;
+                  somente o novo titular poderá transferir o ingresso de volta para ele.
                   A cada compra confirmada é gerado um <strong>Voucher Digital com QR Code de Alta Segurança</strong>. 
                   Para acessar o evento, é indispensável a apresentação do documento oficial original com foto (RG, CNH ou documento digital oficial) 
                   concomitantemente com o voucher digital na tela do aparelho ou impresso em boa resolução.
@@ -356,7 +360,7 @@ export default function TermosPage() {
                 </p>
                 <ul className="list-disc list-inside mt-2 text-xs space-y-1 pl-2">
                   <li><strong className="text-[#f6f8fc]">Nome Completo:</strong> Para identificação nominal do ingresso;</li>
-                  <li><strong className="text-[#f6f8fc]">CPF:</strong> Para atrelar o ingresso ao comprador e impedir fraudes ou duplicidade;</li>
+                  <li><strong className="text-[#f6f8fc]">CPF:</strong> Para identificar o titular, localizar a conta destinatária em compras para terceiros e transferências, e impedir duplicidade;</li>
                   <li><strong className="text-[#f6f8fc]">E-mail:</strong> Para login, envio do voucher digital, confirmação de pedido e recuperação de senha;</li>
                   <li><strong className="text-[#f6f8fc]">Telefone (WhatsApp):</strong> Para suporte de atendimento, confirmação de pedidos e avisos urgentes sobre o evento;</li>
                   <li><strong className="text-[#f6f8fc]">Data de Nascimento:</strong> Para conferência da classificação etária do festival.</li>

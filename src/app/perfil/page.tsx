@@ -33,6 +33,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { Navbar } from "@/components/layout/Navbar";
 import { TicketQRCode } from "@/components/tickets/TicketQRCode";
+import { TransferTicket } from "@/components/tickets/TransferTicket";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { MinorAuthorizationContract } from "@/components/legal/MinorAuthorizationContract";
 import { downloadTicketPass, downloadPureQrCode } from "@/lib/tickets/downloadTicket";
@@ -828,6 +829,7 @@ function ProfileContent() {
                           <span>Baixar Cartão Completo (VIP Pass)</span>
                         </button>
                       </div>
+                      {ticket.status === "approved" && <TransferTicket ticketId={ticket.id} />}
                     </div>
                   </div>
                 </div>

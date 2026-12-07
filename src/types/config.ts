@@ -11,6 +11,7 @@ export interface LotConfig {
 export interface EventConfig {
   ingressos: {
     totalAvailable: number; // Quantidade de ingressos disponíveis para venda
+    maxPerPurchase: number; // Limite de titulares distintos em um único PIX
   };
   lotes: LotConfig[];
   idade: {
@@ -26,6 +27,7 @@ export interface EventConfig {
 export const DEFAULT_EVENT_CONFIG: EventConfig = {
   ingressos: {
     totalAvailable: 2500,
+    maxPerPurchase: 4,
   },
   lotes: [
     {

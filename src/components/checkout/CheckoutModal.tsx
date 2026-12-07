@@ -28,6 +28,7 @@ interface CheckoutModalProps {
   lotName?: string;
   price?: number;
   initialCoupon?: string;
+  maxPerPurchase?: number;
 }
 
 export function CheckoutModal({
@@ -37,10 +38,12 @@ export function CheckoutModal({
   lotName = "1º Lote Oficial",
   price = 60.0,
   initialCoupon,
+  maxPerPurchase = 4,
 }: CheckoutModalProps) {
   const { user, profile, refreshTickets } = useAuth();
 
   const [selectedMethod, setSelectedMethod] = useState<"pix" | "card">("pix");
+  const [recipientCpfs, setRecipientCpfs] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,6 +88,7 @@ export function CheckoutModal({
       setLoading(false);
       setError(null);
       setPaymentId(null);
+      setRecipientCpfs([]);
       setQrCode(null);
       setQrCodeBase64(null);
       setSolidQrUrl(null);
@@ -198,7 +202,10 @@ export function CheckoutModal({
       if (document.visibilityState !== "visible" || statusRequestInFlight.current) return;
       statusRequestInFlight.current = true;
       try {
-        const res = await fetch(`/api/checkout/status?paymentId=${paymentId}`);
+        if (!user) return;
+        const res = await fetch(`/api/checkout/status?paymentId=${paymentId}`, {
+          headers: { Authorization: `Bearer ${await user.getIdToken()}` }, cache: "no-store",
+        });
         if (res.ok) {
           const data = await res.json();
           if (data.status === "approved") {
@@ -217,13 +224,18 @@ export function CheckoutModal({
     return () => {
       if (pollingRef.current) clearInterval(pollingRef.current);
     };
-  }, [isOpen, paymentId, isApproved]);
+  }, [isOpen, paymentId, isApproved, user]);
 
   if (!isOpen) return null;
 
   const handleGeneratePix = async () => {
     if (!user) {
       setError("Faça login para continuar com a compra.");
+      return;
+    }
+    const cpfs = recipientCpfs.map((cpf) => cpf.replace(/\D/g, ""));
+    if (cpfs.some((cpf) => cpf.length !== 11) || new Set([profile?.cpf?.replace(/\D/g, ""), ...cpfs]).size !== cpfs.length + 1) {
+      setError("Informe um CPF diferente e válido para cada ingresso adicional.");
       return;
     }
 
@@ -233,7 +245,7 @@ export function CheckoutModal({
     try {
       const res = await fetch("/api/checkout/pix", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
         body: JSON.stringify({
           userId: user.uid,
           userEmail: user.email,
@@ -243,6 +255,7 @@ export function CheckoutModal({
           lotName,
           price,
           couponCode: appliedCoupon?.code || undefined,
+          recipientCpfs,
         }),
       });
 
@@ -457,6 +470,7 @@ export function CheckoutModal({
             {/* FLUXO 1: CARTÃO DE CRÉDITO */}
             {selectedMethod === "card" ? (
               <div>
+                <p className="mb-3 text-xs text-[#a8b2c3]">No cartão, cada pagamento emite 1 ingresso para o titular da conta. Para comprar vários ingressos juntos, escolha PIX.</p>
                 {/* Card de Resumo para Cartão */}
                 <div className="rounded-2xl bg-[#0b1930]/60 border border-[#c9a227]/30 p-4 sm:p-5 mb-5">
                   <div className="flex justify-between items-start mb-2">
@@ -524,6 +538,22 @@ export function CheckoutModal({
             ) : !qrCode ? (
               /* FLUXO 2A: PIX (RESUMO ANTES DE GERAR) */
               <div>
+                <div className="rounded-2xl bg-[#0b1930]/60 border border-[#c9a227]/30 p-4 mb-5 space-y-3">
+                  <label htmlFor="ticket-quantity" className="block text-sm font-bold text-[#f6f8fc]">Quantidade de ingressos no PIX</label>
+                  <select id="ticket-quantity" value={recipientCpfs.length + 1}
+                    onChange={(e) => setRecipientCpfs(Array.from({ length: Number(e.target.value) - 1 }, (_, i) => recipientCpfs[i] || ""))}
+                    className="w-full h-11 px-3 rounded-xl bg-[#101116] border border-[#c9a227]/40 text-[#f6f8fc]">
+                    {Array.from({ length: Math.max(1, Math.min(10, maxPerPurchase)) }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1} ingresso{i ? "s" : ""}</option>)}
+                  </select>
+                  <p className="text-xs text-[#a8b2c3]">O primeiro ingresso fica na sua conta. Cada ingresso adicional vai para a conta do CPF informado.</p>
+                  {recipientCpfs.map((cpf, i) => (
+                    <label key={i} className="block text-xs text-[#a8b2c3]">CPF do titular {i + 2}
+                      <input value={cpf} onChange={(e) => setRecipientCpfs(recipientCpfs.map((value, index) => index === i ? e.target.value : value))}
+                        inputMode="numeric" maxLength={14} placeholder="000.000.000-00"
+                        className="mt-1 w-full h-11 px-3 rounded-xl bg-[#101116] border border-[#c9a227]/40 text-[#f6f8fc]" />
+                    </label>
+                  ))}
+                </div>
                 {/* Card de Resumo */}
                 <div className="rounded-2xl bg-[#0b1930]/60 border border-[#c9a227]/30 p-5 mb-6">
                   <div className="flex justify-between items-start mb-3">
@@ -534,15 +564,15 @@ export function CheckoutModal({
                     <div className="text-right">
                       {discountAmount > 0 && (
                         <div className="text-xs text-[#a8b2c3] line-through font-semibold mb-0.5">
-                          R$ {price.toFixed(2).replace(".", ",")}
+                          R$ {(price * (recipientCpfs.length + 1)).toFixed(2).replace(".", ",")}
                         </div>
                       )}
                       <div className="text-xl sm:text-2xl font-extrabold text-[#f5e6b8] leading-none">
-                        R$ {effectivePrice.toFixed(2).replace(".", ",")}
+                        R$ {(effectivePrice * (recipientCpfs.length + 1)).toFixed(2).replace(".", ",")}
                       </div>
                       {discountAmount > 0 ? (
                         <span className="text-[10px] text-emerald-400 font-bold">
-                          Economia de R$ {discountAmount.toFixed(2).replace(".", ",")}
+                          Economia de R$ {(discountAmount * (recipientCpfs.length + 1)).toFixed(2).replace(".", ",")}
                         </span>
                       ) : (
                         <span className="text-[10px] text-[#a8b2c3]">Sem taxas extras</span>

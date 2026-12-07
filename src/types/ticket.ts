@@ -28,5 +28,6 @@ export interface Ticket {
   discountAmount?: number;
   checkedInAt?: string; // ISO date string de validação
   checkedInBy?: string; // Email do fiscal que validou
+  transferredAt?: string;
 }
 

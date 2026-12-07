@@ -140,5 +140,11 @@ service cloud.firestore {
     match /pedidos/{paymentId} {
       allow read, write: if isAdmin();
     }
+
+    // Histórico de transferências: escrita exclusiva pelo backend Admin SDK.
+    match /transferencias_ingressos/{transferId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
   }
 }

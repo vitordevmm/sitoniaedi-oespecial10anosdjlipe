@@ -935,6 +935,7 @@ export default function Home() {
         lotName={activePistaLot.name}
         price={activePistaLot.price}
         initialCoupon={urlCoupon || undefined}
+        maxPerPurchase={eventConfig?.ingressos?.maxPerPurchase || 4}
       />}
     </div>
   );
