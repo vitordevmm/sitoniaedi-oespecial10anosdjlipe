@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { CardPaymentForm } from "./CardPaymentForm";
+import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import { CouponValidationResponse } from "@/types/coupon";
 
 interface CheckoutModalProps {
@@ -539,12 +540,12 @@ export function CheckoutModal({
               /* FLUXO 2A: PIX (RESUMO ANTES DE GERAR) */
               <div>
                 <div className="rounded-2xl bg-[#0b1930]/60 border border-[#c9a227]/30 p-4 mb-5 space-y-3">
-                  <label htmlFor="ticket-quantity" className="block text-sm font-bold text-[#f6f8fc]">Quantidade de ingressos no PIX</label>
-                  <select id="ticket-quantity" value={recipientCpfs.length + 1}
-                    onChange={(e) => setRecipientCpfs(Array.from({ length: Number(e.target.value) - 1 }, (_, i) => recipientCpfs[i] || ""))}
-                    className="w-full h-11 px-3 rounded-xl bg-[#101116] border border-[#c9a227]/40 text-[#f6f8fc]">
-                    {Array.from({ length: Math.max(1, Math.min(10, maxPerPurchase)) }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1} ingresso{i ? "s" : ""}</option>)}
-                  </select>
+                  <CustomDropdown id="ticket-quantity" ariaLabel="Quantidade de ingressos no PIX" label="Quantidade de ingressos no PIX"
+                    placement="top-end"
+                    value={String(recipientCpfs.length + 1)}
+                    onChange={(value) => setRecipientCpfs(Array.from({ length: Number(value) - 1 }, (_, i) => recipientCpfs[i] || ""))}
+                    options={Array.from({ length: Math.max(1, Math.min(10, maxPerPurchase)) }, (_, i) => ({ value: String(i + 1), label: `${i + 1} ingresso${i ? "s" : ""}` }))}
+                    className="w-full" buttonClassName="!bg-[#101116] !border-[#c9a227]/40" menuClassName="!bg-[#101116]" />
                   <p className="text-xs text-[#a8b2c3]">O primeiro ingresso fica na sua conta. Cada ingresso adicional vai para a conta do CPF informado.</p>
                   {recipientCpfs.map((cpf, i) => (
                     <label key={i} className="block text-xs text-[#a8b2c3]">CPF do titular {i + 2}
