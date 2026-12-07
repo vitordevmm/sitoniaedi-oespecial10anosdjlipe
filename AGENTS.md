@@ -108,6 +108,7 @@ Como o evento receberá **milhares de pessoas** com alta demanda simultânea, ha
    - **NUNCA** decrementar estoque de ingressos com leituras e gravações soltas (`getDoc` seguido de `setDoc`).
    - **OBRIGATÓRIO:** Utilizar transações atômicas do Firestore (`runTransaction`) para reservar e decrementar o lote de ingressos, garantindo que o limite do lote nunca seja ultrapassado.
 2. **Validação Estrita de Webhooks do Mercado Pago:**
+   - O webhook consulta o pagamento na API oficial e só responde 200 para pagamento aprovado após confirmar que a emissão idempotente produziu ou encontrou o ingresso. Falhas retornam 503 para permitir retentativa do Mercado Pago; não engolir erro em `after()` após responder 200.
    - Todo webhook recebido em `/api/webhooks/mercadopago` **DEVE validar a assinatura criptográfica HMAC-SHA256** no cabeçalho `x-signature` usando o secret da aplicação.
    - Nenhuma emissão de ingresso com QR Code pode ocorrer sem status explicitamente `approved` confirmado diretamente via API oficial do Mercado Pago.
    - Idempotência: Registrar o `payment_id` do Mercado Pago para evitar processamento duplicado de uma mesma notificação.

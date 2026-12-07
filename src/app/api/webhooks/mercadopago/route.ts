@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse, after } from "next/server";
-import { verifyWebhookSignature } from "@/lib/mercadopago/client";
+import { NextRequest, NextResponse } from "next/server";
+import { verifyWebhookSignature, getPaymentClient } from "@/lib/mercadopago/client";
 import { issueTicketForPayment } from "@/lib/firebase/ticketIssuer";
 
 export async function POST(req: NextRequest) {
@@ -29,32 +29,17 @@ export async function POST(req: NextRequest) {
     const topic = body?.type || body?.topic || req.nextUrl.searchParams.get("topic");
 
     if (dataId && (topic === "payment" || !topic)) {
-      // Processa o pagamento após responder 200 OK usando Next.js after() para não ser interrompido em serverless
-      after(async () => {
-        try {
-          await processApprovedPayment(dataId);
-        } catch (procErr) {
-          console.error("[MercadoPago Webhook] Erro ao processar pagamento aprovado:", procErr);
-        }
-      });
+      const payment = await getPaymentClient().get({ id: dataId });
+      if (payment.status === "approved") {
+        const ticket = await issueTicketForPayment({ paymentId: dataId, paymentData: payment });
+        if (!ticket) return new NextResponse("Emission pending; retry", { status: 503 });
+      }
     }
 
     return new NextResponse("OK", { status: 200 });
   } catch (error) {
     console.error("[MercadoPago Webhook] Erro na rota:", error);
-    return new NextResponse("Internal Error", { status: 500 });
-  }
-}
-
-/**
- * Consulta a API oficial do Mercado Pago para confirmar o status 'approved',
- * executa transação atômica no Firestore e emite o ingresso com QR Code.
- */
-async function processApprovedPayment(paymentId: string) {
-  try {
-    await issueTicketForPayment({ paymentId });
-  } catch (err) {
-    console.error("[MercadoPago Webhook] Erro ao emitir ingresso no webhook:", err);
+    return new NextResponse("Internal Error; retry", { status: 503 });
   }
 }
 
